@@ -6,7 +6,8 @@ import s1 from '../assets/dragon_phoenix_3.png';
 import s2 from '../assets/dragon_phoenix_6.png';
 import s4 from '../assets/cupping.jpg';
 import s5 from '../assets/herbal_medicine.jpg';
-import s6 from '../assets/tuina.jpg';
+// Tuina card hidden — service not currently offered. Uncomment this and the serviceItems entry to restore.
+// import s6 from '../assets/tuina.jpg';
 import s7 from '../assets/Facial_Acupuncture.jpg';
 import s8 from '../assets/Eye_Acupoint_Acupuncture.jpg';
 import s9 from '../assets/Bioelectric_Therapy.jpg';
@@ -49,7 +50,7 @@ export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
     { key: 'bioelectric', img: s9 },
     { key: 'cupping', img: s4 },
     { key: 'herbal', img: s5 },
-    { key: 'tuina', img: s6 },
+    // { key: 'tuina', img: s6 },
     { key: 'facial', img: s7 },
     { key: 'eyePoints', img: s8 },
   ];
