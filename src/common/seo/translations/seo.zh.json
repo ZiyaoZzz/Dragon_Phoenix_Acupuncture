@@ -82,13 +82,5 @@
   "notFound": {
     "title": "页面未找到 | Dragon Phoenix Acupuncture",
     "description": "您访问的页面不存在，返回 Dragon Phoenix Acupuncture 首页。"
-  },
-  "admin": {
-    "title": "管理后台 | Dragon Phoenix Acupuncture",
-    "description": "仅限内部员工使用的管理后台。"
-  },
-  "adminLogin": {
-    "title": "管理员登录 | Dragon Phoenix Acupuncture",
-    "description": "仅限内部员工使用的管理员登录页。"
   }
 }

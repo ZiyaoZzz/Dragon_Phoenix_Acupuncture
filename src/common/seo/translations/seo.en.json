@@ -82,13 +82,5 @@
   "notFound": {
     "title": "Page Not Found | Dragon Phoenix Acupuncture",
     "description": "The page you're looking for doesn't exist. Return to the Dragon Phoenix Acupuncture homepage."
-  },
-  "admin": {
-    "title": "Admin Dashboard | Dragon Phoenix Acupuncture",
-    "description": "Staff-only admin dashboard."
-  },
-  "adminLogin": {
-    "title": "Admin Login | Dragon Phoenix Acupuncture",
-    "description": "Staff-only admin login."
   }
 }

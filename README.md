@@ -6,7 +6,7 @@ Website for a Traditional Chinese Medicine clinic in Kissimmee, Florida.
 
 - Responsive, mobile-first design
 - Multilingual support (English / Chinese / Spanish)
-- Admin-protected gallery management
+- Appointment requests via Formspree (emailed to the clinic)
 - SEO and AI crawler optimized
 
 🧩 Tech Stack
@@ -18,18 +18,12 @@ Frontend
 - i18next
 - Vite
 
-Backend
-
-- Node.js + Express
-- JWT-based authentication
-- CORS-controlled API
-
 🏗 Architecture
 
-Frontend (SPA) and backend are deployed separately:
+A static site with no backend of its own:
 
-- `dragonphoenixacupuncture.com` → Static frontend
-- `api.dragonphoenixacupuncture.com` → Node backend (Render)
+- `dragonphoenixacupuncture.com` → GitHub Pages (built and deployed by GitHub Actions), DNS on Cloudflare
+- Appointment form → Formspree
 
 🔎 SEO & Search
 

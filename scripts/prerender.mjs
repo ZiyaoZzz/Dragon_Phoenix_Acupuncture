@@ -68,8 +68,6 @@ const ROUTES = [
   '/contact',
   '/es/contact',
   '/zh/contact',
-  '/admin',
-  '/admin/login',
 ];
 
 // GitHub Pages 301s a no-trailing-slash request to the trailing-slash form for any route

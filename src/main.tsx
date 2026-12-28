@@ -14,8 +14,6 @@ const GalleryPage = lazy(() => import('./pages/GalleryPage').then((m) => ({ defa
 const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })))
 const BrochuresPage = lazy(() => import('./pages/BrochuresPage').then((m) => ({ default: m.BrochuresPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
-const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })))
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
 
 createRoot(document.getElementById('root')!).render(
   <Router>
@@ -53,9 +51,6 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/es/contact" element={<ForceLanguage lang="es"><ContactPage localePath="/es/contact" /></ForceLanguage>} />
         <Route path="/zh/contact" element={<ForceLanguage lang="zh"><ContactPage localePath="/zh/contact" /></ForceLanguage>} />
-
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/login" element={<AdminLoginPage />} />
 
         {/* GitHub Pages serves dist/index.html directly (200) for a literal request to
             /index.html, but that path doesn't match "/" above, so without this route it fell

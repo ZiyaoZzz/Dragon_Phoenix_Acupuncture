@@ -38,8 +38,6 @@ jobs:
 
     - name: Build
       run: npm run build
-      env:
-        VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
     - name: Setup Pages
       if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/react-version'

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // Routes that exist in a locale-prefixed form (/es/physicians, /zh/brochures/fertility, etc).
-// Anything else (admin routes, 404) just switches i18n state in place without navigating,
+// Anything else (e.g. the 404 page) just switches i18n state in place without navigating,
 // since there's no matching URL for it in another language. See CLAUDE.md's SEO section.
 const LOCALIZABLE_BASE_PATHS = ['/', '/physicians', '/faqs', '/conditions', '/gallery', '/contact'];
 

@@ -82,13 +82,5 @@
   "notFound": {
     "title": "Página No Encontrada | Dragon Phoenix Acupuncture",
     "description": "La página que busca no existe. Vuelva a la página principal de Dragon Phoenix Acupuncture."
-  },
-  "admin": {
-    "title": "Panel de Administración | Dragon Phoenix Acupuncture",
-    "description": "Panel de administración solo para personal autorizado."
-  },
-  "adminLogin": {
-    "title": "Inicio de Sesión de Administrador | Dragon Phoenix Acupuncture",
-    "description": "Inicio de sesión solo para personal autorizado."
   }
 }
