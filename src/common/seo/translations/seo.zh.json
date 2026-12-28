@@ -77,7 +77,7 @@
   },
   "contact": {
     "title": "联系我们 | Dragon Phoenix Acupuncture",
-    "description": "预约 Dragon Phoenix Acupuncture 免费咨询，地址：2579 Oak Street, Kissimmee, FL。电话 (407) 932-4818。周一至周六 上午9点–下午5点营业。"
+    "description": "预约 Dragon Phoenix Acupuncture 免费咨询，地址：{{address}}。电话 {{phone}}。周一至周六 上午9点–下午5点营业。"
   },
   "notFound": {
     "title": "页面未找到 | Dragon Phoenix Acupuncture",

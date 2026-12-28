@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../i18n/localeContext';
 import { DEFAULT_LANG, LANGS, localizePath, type Lang } from '../../i18n/paths';
 
-export const SITE_URL = 'https://dragonphoenixacupuncture.com';
+import { CLINIC } from '../clinic';
+
+const SITE_URL = CLINIC.siteUrl;
 // Static copy of the clinic sign (public/images/), so the URL is stable across builds
 // (files under src/assets get a content hash in their filename).
 const OG_IMAGE = `${SITE_URL}/images/og-image.jpg`;
@@ -89,7 +91,7 @@ export function usePageSeo(routeKey: string, path: string, options?: { noindex?:
     setCanonical(url);
     setAlternates(noindex ? null : path);
     setMetaByProperty('og:type', 'website');
-    setMetaByProperty('og:site_name', 'Dragon Phoenix Acupuncture');
+    setMetaByProperty('og:site_name', CLINIC.name);
     setMetaByProperty('og:title', title);
     setMetaByProperty('og:description', description);
     setMetaByProperty('og:url', url);

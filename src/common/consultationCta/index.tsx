@@ -1,6 +1,7 @@
 import React from 'react';
 import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
+import { CLINIC } from '../clinic';
 
 // Shared end-of-page call to action for content pages (brochures, conditions, physicians,
 // contact). The booking form lives on the homepage (#appointment), so this links there.
@@ -19,7 +20,7 @@ export const ConsultationCta: React.FC<{ className?: string }> = ({ className = 
           {t('primary')}
         </LocalizedLink>
         <a
-          href="tel:+14079324818"
+          href={CLINIC.phone.href}
           className="w-full sm:w-auto inline-flex items-center justify-center border-2 border-brand-primary text-brand-primary px-6 py-2.5 rounded-full hover:bg-brand-surface transition-colors text-base sm:text-lg font-medium"
         >
           {t('call')}

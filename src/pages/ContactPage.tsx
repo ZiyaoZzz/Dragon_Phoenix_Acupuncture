@@ -2,36 +2,25 @@ import React, { type FormEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
-import xiuImg from '../assets/Xiu_Feng_Searcy.jpg';
-import weiImg from '../assets/Physician_Wei_Zhou.jpeg';
 import reviewImg from '../assets/google_review.jpg';
-import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
+import { usePageSeo } from '../common/seo/usePageSeo';
+import { CLINIC } from '../common/clinic';
+import { doctors, doctorPortraitObjectStyle, useDoctorText } from '../common/doctorCard/doctors';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
 
 export const ContactPage: React.FC = () => {
   const pageUrl = usePageSeo('contact', '/contact');
   const { t } = useTranslation('contact');
+  const doctorText = useDoctorText();
 
   useJsonLd('contactPage', {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     name: t('title'),
     url: pageUrl,
-    about: {
-      '@type': 'MedicalBusiness',
-      '@id': SITE_URL,
-      name: 'Dragon Phoenix Acupuncture',
-      telephone: '+1-407-932-4818',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '2579 Oak Street',
-        addressLocality: 'Kissimmee',
-        addressRegion: 'FL',
-        postalCode: '34744',
-        addressCountry: 'US',
-      },
-    },
+    // The clinic's full details (address, phone, hours) are the sitewide JSON-LD in index.html.
+    about: { '@id': CLINIC.id },
   });
 
   const subjectRef = useRef<HTMLInputElement | null>(null);
@@ -42,7 +31,7 @@ export const ContactPage: React.FC = () => {
     const form = e.currentTarget as HTMLFormElement;
     const subject = (form.elements.namedItem('subject') as HTMLInputElement).value;
     const body = (form.elements.namedItem('body') as HTMLTextAreaElement).value;
-    const mailto = `mailto:${t('info.email')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${CLINIC.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     form.reset();
   };
@@ -97,14 +86,14 @@ export const ContactPage: React.FC = () => {
                 <iframe
                   title="Google Map"
                   className="w-full h-full"
-                  src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14055.353746469302!2d-81.3390036!3d28.2729154!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xed674992cf3991ee!2sDragon%20Phoenix%20Acupuncture!5e0!3m2!1sen!2sin!4v1596731702074!5m2!1sen!2sin"
+                  src={CLINIC.mapEmbedUrl}
                   loading="lazy"
                   allowFullScreen
                   aria-hidden="false"
                 />
               </div>
               <a
-                href="https://maps.app.goo.gl/Ga5r1nwyWbH2PsfE6"
+                href={CLINIC.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block mt-3 text-brand-primary hover:text-brand-accent underline underline-offset-2 text-sm sm:text-base"
@@ -118,19 +107,19 @@ export const ContactPage: React.FC = () => {
               <div className="space-y-3 sm:space-y-4 text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed">
                 <div>
                   <h3 className="font-semibold text-lg text-gray-900">{t('info.addressLabel')}</h3>
-                  <p>{t('info.address')}</p>
+                  <p>{CLINIC.address.full}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg text-gray-900">{t('info.phoneLabel')}</h3>
-                  <p><a href="tel:+14079324818" className="hover:text-brand-primary">{t('info.phone')}</a></p>
+                  <p><a href={CLINIC.phone.href} className="hover:text-brand-primary">{CLINIC.phone.display}</a></p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg text-gray-900">{t('info.faxLabel')}</h3>
-                  <p>{t('info.fax')}</p>
+                  <p>{CLINIC.fax.display}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg text-gray-900">{t('info.emailLabel')}</h3>
-                  <p>{t('info.email')}</p>
+                  <p><a href={`mailto:${CLINIC.email}`} className="hover:text-brand-primary">{CLINIC.email}</a></p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg text-gray-900">{t('info.hoursLabel')}</h3>
@@ -150,7 +139,7 @@ export const ContactPage: React.FC = () => {
                 <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-3 md:mb-4 leading-relaxed">{t('review.p1')}</p>
                 <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-6 md:mb-8 leading-relaxed">{t('review.p2')}</p>
                 <a 
-                  href="https://www.google.com/search?q=dragon+phoenix+acupuncture+reviews#lrd=0x88dd8f626219351d:0xed674992cf3991ee,1,,,"
+                  href={CLINIC.reviewsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block bg-brand-primary text-white px-5 sm:px-6 py-2.5 sm:py-3 text-base sm:text-lg rounded-full shadow-sm hover:bg-clinic-green-dark transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2 font-medium"
@@ -159,20 +148,15 @@ export const ContactPage: React.FC = () => {
                 </a>
 
                 <div className="mt-6 md:mt-8 space-y-4 md:space-y-6">
-                  <div className="flex items-center gap-4 sm:gap-6">
-                    <img src={xiuImg} alt="Xiu Feng Searcy" className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover flex-shrink-0" loading="lazy" />
-                    <div>
-                      <h3 className="font-semibold text-base sm:text-lg text-gray-900">{t('practitioners.xiu.name')}</h3>
-                      <p className="text-gray-600 text-sm sm:text-base"><a href="tel:+14079324818" className="hover:text-brand-primary">{t('practitioners.phone')}</a></p>
+                  {doctors.map((doctor) => (
+                    <div key={doctor.id} className="flex items-center gap-4 sm:gap-6">
+                      <img src={doctor.img} alt={doctorText(doctor.id).name} className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover flex-shrink-0" style={doctorPortraitObjectStyle(doctor)} loading="lazy" />
+                      <div>
+                        <h3 className="font-semibold text-base sm:text-lg text-gray-900">{doctorText(doctor.id).name}</h3>
+                        <p className="text-gray-600 text-sm sm:text-base"><a href={CLINIC.phone.href} className="hover:text-brand-primary">{t('practitioners.phone')}</a></p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4 sm:gap-6">
-                    <img src={weiImg} alt="Wei Zhou" className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover flex-shrink-0" loading="lazy" />
-                    <div>
-                      <h3 className="font-semibold text-base sm:text-lg text-gray-900">{t('practitioners.wei.name')}</h3>
-                      <p className="text-gray-600 text-sm sm:text-base"><a href="tel:+14079324818" className="hover:text-brand-primary">{t('practitioners.phone')}</a></p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
               <div className="flex justify-center md:col-span-3 order-1 md:order-2">

@@ -4,34 +4,37 @@ import { Header } from '../common/header';
 import { Footer } from '../common/footer';
 import { PhysicianDetailCard } from '../common/physicianDetailCard';
 import { Sidebar } from '../common/sidebar';
-import { doctors } from '../common/doctorCard/doctors';
-import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
+import { doctors, useDoctorText, type Doctor } from '../common/doctorCard/doctors';
+import { usePageSeo } from '../common/seo/usePageSeo';
+import { CLINIC } from '../common/clinic';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
 
 export const PhysiciansPage: React.FC = () => {
   const pageUrl = usePageSeo('physicians', '/physicians');
   const { t } = useTranslation('doctorCard');
+  const doctorText = useDoctorText();
   useJsonLd('physicians', {
     '@context': 'https://schema.org',
-    '@graph': doctors.map((doctor) => ({
-      '@type': 'Physician',
-      name: doctor.name,
-      jobTitle: doctor.title,
-      description: doctor.description ?? doctor.summary,
-      image: `${SITE_URL}${doctor.img}`,
-      url: `${pageUrl}#${doctor.id}`,
-      worksFor: {
-        '@type': 'MedicalBusiness',
-        name: 'Dragon Phoenix Acupuncture',
-        url: SITE_URL,
-      },
-      ...(doctor.memberships
-        ? { memberOf: doctor.memberships.map((m) => ({ '@type': 'Organization', name: m })) }
-        : {}),
-    })),
+    '@graph': doctors.map((doctor) => {
+      const text = doctorText(doctor.id);
+      return {
+        '@type': 'Physician',
+        name: text.name,
+        jobTitle: text.title,
+        description: text.description ?? text.summary,
+        image: `${CLINIC.siteUrl}${doctor.img}`,
+        url: `${pageUrl}#${doctor.id}`,
+        worksFor: { '@id': CLINIC.id },
+        ...(text.memberships
+          ? { memberOf: text.memberships.map((m) => ({ '@type': 'Organization', name: m })) }
+          : {}),
+      };
+    }),
   });
-  const [selectedDoctor, setSelectedDoctor] = React.useState(doctors[0]);
+  const sidebarItems = doctors.map((doctor) => ({ ...doctor, name: doctorText(doctor.id).name }));
+  const [selectedId, setSelectedId] = React.useState<Doctor['id']>(doctors[0].id);
+  const selectedItem = sidebarItems.find((item) => item.id === selectedId) ?? sidebarItems[0];
 
   React.useEffect(() => {
     const hash = window.location.hash;
@@ -44,21 +47,19 @@ export const PhysiciansPage: React.FC = () => {
         element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         const doctor = doctors.find(d => d.id === doctorId);
         if (doctor) {
-          setSelectedDoctor(doctor);
+          setSelectedId(doctor.id);
         }
       }
     }
   }, []);
 
-  const handleDoctorSelect = (doctor: typeof doctors[0]) => {
-    setSelectedDoctor(doctor);
+  const handleDoctorSelect = (doctor: Doctor) => {
+    setSelectedId(doctor.id);
     const element = document.getElementById(`doctor-${doctor.id}`);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
-
-  const displayedDoctors = doctors;
 
   return (
     <div className="min-h-screen bg-brand-light/20">
@@ -70,8 +71,8 @@ export const PhysiciansPage: React.FC = () => {
           <div className="lg:col-span-1">
             <div className="lg:sticky lg:top-8">
               <Sidebar
-                items={doctors}
-                selectedItem={selectedDoctor}
+                items={sidebarItems}
+                selectedItem={selectedItem}
                 onItemSelect={handleDoctorSelect}
               />
             </div>
@@ -79,7 +80,7 @@ export const PhysiciansPage: React.FC = () => {
 
           <div className="lg:col-span-3">
             <div className="space-y-6 sm:space-y-8">
-              {displayedDoctors.map((doctor) => (
+              {doctors.map((doctor) => (
                 <div key={doctor.id} id={`doctor-${doctor.id}`}>
                   <PhysicianDetailCard doctor={doctor} />
                 </div>

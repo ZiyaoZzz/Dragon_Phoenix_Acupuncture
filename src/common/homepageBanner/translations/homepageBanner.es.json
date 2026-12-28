@@ -9,7 +9,7 @@
   "altDoctor": "Dra. Xiu Feng Searcy",
   "formTitle": "Programar una cita",
   "formConvenience": "Reserve en línea las 24 horas, los 7 días de la semana, a su conveniencia — solicitar una cita toma menos de un minuto.",
-  "formLead": "Para citas el mismo día o dentro de las próximas 2 horas, llame directamente a nuestra clínica en Kissimmee al (407) 932-4818 para confirmar disponibilidad inmediata. De lo contrario, nuestro equipo confirmará su solicitud dentro de 24 horas.",
+  "formLead": "Para citas el mismo día o dentro de las próximas 2 horas, llame directamente a nuestra clínica en Kissimmee al {{phone}} para confirmar disponibilidad inmediata. De lo contrario, nuestro equipo confirmará su solicitud dentro de 24 horas.",
   "nameLabel": "Nombre",
   "emailLabel": "Correo electrónico",
   "phoneLabel": "Teléfono",

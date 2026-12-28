@@ -26,10 +26,6 @@ export const Sidebar = <T extends SidebarItem>({
   
   const displayTitle = title || t('title');
   
-  const getTranslatedName = (item: T) => {
-    const translatedName = t(`doctors.${item.id}.name`, { defaultValue: item.name });
-    return translatedName === `doctors.${item.id}.name` ? item.name : translatedName;
-  };
 
   return (
     <div className={`bg-white rounded-lg shadow-md p-6 ${className}`}>
@@ -45,7 +41,7 @@ export const Sidebar = <T extends SidebarItem>({
                 : 'hover:bg-gray-100 text-gray-700'
             }`}
           >
-            <div className="font-medium">{getTranslatedName(item)}</div>
+            <div className="font-medium">{item.name}</div>
           </button>
         ))}
       </div>

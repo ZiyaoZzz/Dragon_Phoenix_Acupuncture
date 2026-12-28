@@ -1,6 +1,7 @@
 import React from 'react';
 import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
+import { CLINIC } from '../clinic';
 import img3 from '../../assets/dragon_phoenix_3.png';
 import img4 from '../../assets/dragon_phoenix_4.png';
 import img5 from '../../assets/dragon_phoenix_5.png';
@@ -42,18 +43,18 @@ export const Footer: React.FC = () => {
           <h3 className={sectionTitleClass}>{t('contact.title')}</h3>
           <ul className="space-y-1.5 sm:space-y-2">
             <li>
-              <a href="https://maps.app.goo.gl/Ga5r1nwyWbH2PsfE6" target="_blank" rel="noopener noreferrer" className={`${contactLinkClass} text-sm sm:text-base`}>
-                {t('contact.address')}
+              <a href={CLINIC.mapUrl} target="_blank" rel="noopener noreferrer" className={`${contactLinkClass} text-sm sm:text-base`}>
+                📍 {CLINIC.address.full}
               </a>
             </li>
             <li>
-              <a href="tel:4079324818" className={`${contactLinkClass} text-sm sm:text-base`}>{t('contact.phone')}</a>
+              <a href={CLINIC.phone.href} className={`${contactLinkClass} text-sm sm:text-base`}>📞 {CLINIC.phone.display}</a>
             </li>
             <li>
-              <a href="fax:4079322888" className={`${contactLinkClass} text-sm sm:text-base`}>{t('contact.fax')}</a>
+              <span className="text-white flex items-center text-sm sm:text-base">📠 {CLINIC.fax.display}</span>
             </li>
             <li>
-              <a href="mailto:dragonphoenix40@netscape.net" className={`${contactLinkClass} text-sm sm:text-base`}>{t('contact.email')}</a>
+              <a href={`mailto:${CLINIC.email}`} className={`${contactLinkClass} text-sm sm:text-base`}>✉️ {CLINIC.email}</a>
             </li>
           </ul>
         </div>

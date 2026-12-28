@@ -1,9 +1,7 @@
 import React from 'react';
 import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
-
-const GOOGLE_REVIEWS_URL =
-  'https://www.google.com/search?q=dragon+phoenix+acupuncture+reviews#lrd=0x88dd8f626219351d:0xed674992cf3991ee,1,,,';
+import { CLINIC } from '../clinic';
 
 const iconProps = {
   viewBox: '0 0 24 24',
@@ -78,7 +76,7 @@ export const WhyChoose: React.FC = () => {
             {t('physiciansLink')}
           </LocalizedLink>
           <a
-            href={GOOGLE_REVIEWS_URL}
+            href={CLINIC.reviewsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-brand-primary hover:text-brand-accent underline underline-offset-2"

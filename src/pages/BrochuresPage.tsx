@@ -7,7 +7,8 @@ import type { SidebarItem } from '../common/sidebar';
 import { renderBrochureSection } from '../common/brochures/renderer';
 import type { BrochureSectionId } from '../common/brochures/types';
 import { useTranslation } from 'react-i18next';
-import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
+import { usePageSeo } from '../common/seo/usePageSeo';
+import { CLINIC } from '../common/clinic';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
 import { LocalizedLink } from '../i18n/LocalizedLink';
@@ -86,8 +87,8 @@ export const BrochuresPage: React.FC = () => {
     inLanguage: lang,
     isPartOf: {
       '@type': 'WebSite',
-      name: 'Dragon Phoenix Acupuncture',
-      url: SITE_URL,
+      name: CLINIC.name,
+      url: CLINIC.siteUrl,
     },
   });
 

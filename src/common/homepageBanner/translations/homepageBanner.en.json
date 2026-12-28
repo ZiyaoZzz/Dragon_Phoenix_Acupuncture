@@ -9,7 +9,7 @@
   "altDoctor": "Dr. Xiu Feng Searcy",
   "formTitle": "Schedule an Appointment",
   "formConvenience": "Book online 24/7 at your convenience — requesting an appointment takes less than a minute.",
-  "formLead": "For same-day appointments or visits within the next 2 hours, please call our Kissimmee clinic directly at (407) 932-4818 to check immediate availability. Otherwise, our team will confirm your request within 24 hours.",
+  "formLead": "For same-day appointments or visits within the next 2 hours, please call our Kissimmee clinic directly at {{phone}} to check immediate availability. Otherwise, our team will confirm your request within 24 hours.",
   "nameLabel": "Name",
   "emailLabel": "Email",
   "phoneLabel": "Phone",

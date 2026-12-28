@@ -11,9 +11,9 @@ import dragonPhoenix5 from '../assets/dragon_phoenix_5.png';
 import dragonPhoenix6 from '../assets/dragon_phoenix_6.png';
 import dragonPhoenix7 from '../assets/dragon_phoenix_7.png';
 import dragonPhoenix8 from '../assets/dragon_phoenix_8.png';
-import xiuFengSearcy from '../assets/Xiu_Feng_Searcy.jpg';
-import weiZhou from '../assets/Physician_Wei_Zhou.jpeg';
-import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
+import { usePageSeo } from '../common/seo/usePageSeo';
+import { CLINIC } from '../common/clinic';
+import { doctors, doctorPortraitObjectStyle, useDoctorText } from '../common/doctorCard/doctors';
 import { useJsonLd } from '../common/seo/useJsonLd';
 
 export const GalleryPage: React.FC = () => {
@@ -38,23 +38,13 @@ export const GalleryPage: React.FC = () => {
     url: pageUrl,
     image: galleryImages.map((img) => ({
       '@type': 'ImageObject',
-      contentUrl: `${SITE_URL}${img.src}`,
+      contentUrl: `${CLINIC.siteUrl}${img.src}`,
       name: img.alt,
     })),
   });
 
-  const practitioners = [
-    {
-      src: xiuFengSearcy,
-      name: t('practitioner.xiuFeng.name'),
-      title: t('practitioner.xiuFeng.title')
-    },
-    {
-      src: weiZhou,
-      name: t('practitioner.weiZhou.name'),
-      title: t('practitioner.weiZhou.title')
-    }
-  ];
+  const doctorText = useDoctorText();
+  const practitioners = doctors.map((doctor) => ({ doctor, ...doctorText(doctor.id) }));
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -85,12 +75,13 @@ export const GalleryPage: React.FC = () => {
             <div className="mt-8 sm:mt-10 md:mt-12">
               <h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 mb-6 sm:mb-8 text-center">{t('practitioner.title')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
-                {practitioners.map((practitioner, index) => (
-                  <div key={index} className="relative overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <img 
-                      src={practitioner.src} 
+                {practitioners.map((practitioner) => (
+                  <div key={practitioner.doctor.id} className="relative overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                    <img
+                      src={practitioner.doctor.img}
                       alt={practitioner.name}
                       className="w-full h-64 sm:h-72 md:h-80 object-cover"
+                      style={doctorPortraitObjectStyle(practitioner.doctor)}
                       loading="lazy"
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4 sm:p-6">

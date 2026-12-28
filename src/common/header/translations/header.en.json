@@ -9,11 +9,8 @@
     "contact": "Contact Us"
   },
   "contact": {
-    "phone": "(407) 932-4818",
     "callButton": "Call Us",
     "consultation": "Free Consultation",
-    "address": "2579 Oak Street Kissimmee,",
-    "location": "Florida 34744, USA",
     "hours": "Monday-Saturday: 9AM - 5PM",
     "closed": "Sunday: CLOSED"
   }

@@ -9,13 +9,9 @@
   "info": {
     "title": "CONTACT INFO",
     "addressLabel": "Address",
-    "address": "2579 Oak Street, Kissimmee, Florida 34744",
     "phoneLabel": "Phone",
-    "phone": "(407) 932-4818",
     "faxLabel": "Fax",
-    "fax": "(407) 932-2888",
     "emailLabel": "Email",
-    "email": "dragonphoenix40@netscape.net",
     "hoursLabel": "Hours",
     "hoursWeek": "Monday-Saturday: 9AM - 5PM",
     "hoursSun": "Sunday: CLOSED",
@@ -28,8 +24,6 @@
     "button": "Review now"
   },
   "practitioners": {
-    "xiu": { "name": "Xiu Feng Searcy, LAc" },
-    "wei": { "name": "Wei Zhou, LAc" },
-    "phone": "Phone: (407) 932-4818"
+    "phone": "Phone: {{phone}}"
   }
 }

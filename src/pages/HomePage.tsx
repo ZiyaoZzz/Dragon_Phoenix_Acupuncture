@@ -13,8 +13,6 @@ import s7 from '../assets/Facial_Acupuncture.jpg';
 import s8 from '../assets/Eye_Acupoint_Acupuncture.jpg';
 import s9 from '../assets/Bioelectric_Therapy.jpg';
 import faceImg from '../assets/face.jpg';
-import Physician_Xiu_Feng_SearcyImg from '../assets/Xiu_Feng_Searcy.jpg';
-import Physician_Wei_ZhouImg from '../assets/Physician_Wei_Zhou.jpeg';
 import { ServiceCard } from '../common/ServiceCard';
 import { useTranslation } from 'react-i18next';
 import { HomepageBanner } from '../common/homepageBanner';
@@ -27,11 +25,13 @@ import { SignBanner } from '../common/signBanner';
 import { WhyChoose } from '../common/whyChoose';
 import { HelpSection } from '../common/helpSection';
 import { Reveal } from '../common/reveal';
-import { doctors, doctorPortraitObjectStyle } from '../common/doctorCard/doctors';
+import { doctors, doctorPortraitObjectStyle, useDoctorText } from '../common/doctorCard/doctors';
+import { CLINIC } from '../common/clinic';
 import { usePageSeo } from '../common/seo/usePageSeo';
 
 export const HomePage: React.FC = () => {
   const { t } = useTranslation();
+  const doctorText = useDoctorText();
   usePageSeo('home', '/');
   const { hash } = useLocation();
 
@@ -68,57 +68,36 @@ export const HomePage: React.FC = () => {
         <p className="text-base sm:text-lg text-gray-600">{t('doctorCard:meetOurTeam')}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 justify-items-center">
-        <Reveal className="w-full max-w-md">
-          <div className="bg-brand-surface rounded-lg overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 motion-reduce:transform-none w-full flex flex-col h-full">
-            <LocalizedLink to="/physicians">
-              <div className="h-64 sm:h-72 overflow-hidden">
-                <img src={Physician_Xiu_Feng_SearcyImg} alt={t('doctorCard:doctors.dr-xiu.name')} className="w-full h-full object-cover" loading="lazy" />
+        {doctors.map((doctor, i) => {
+          const text = doctorText(doctor.id);
+          return (
+            <Reveal key={doctor.id} className="w-full max-w-md" delay={i * 120}>
+              <div className="bg-brand-surface rounded-lg overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 motion-reduce:transform-none w-full flex flex-col h-full">
+                <LocalizedLink to="/physicians">
+                  <div className="h-64 sm:h-72 overflow-hidden">
+                    <img
+                      src={doctor.img}
+                      alt={text.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      style={doctorPortraitObjectStyle(doctor)}
+                    />
+                  </div>
+                </LocalizedLink>
+                <div className="p-4 sm:p-6 flex flex-col flex-grow">
+                  <h3 className="text-brand-primary text-lg sm:text-xl mb-1">{text.name}</h3>
+                  <p className="text-[#4a6e4c] italic mb-2 sm:mb-3 text-base sm:text-lg">{text.title}</p>
+                  <div className="flex items-center gap-1.5 mb-3 text-sm sm:text-base text-gray-700 bg-brand-light/10 py-1 px-2.5 rounded border border-brand-light/25 self-start">
+                    <span className="font-semibold text-brand-primary">📅 {t('doctorCard:workingDays')}:</span>
+                    <span>{text.workingDays}</span>
+                  </div>
+                  <p className="text-gray-600 mb-3 sm:mb-4 text-base sm:text-lg flex-grow">{text.cardDescription}</p>
+                  <LocalizedLink to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</LocalizedLink>
+                </div>
               </div>
-            </LocalizedLink>
-            <div className="p-4 sm:p-6 flex flex-col flex-grow">
-              <h3 className="text-brand-primary text-lg sm:text-xl mb-1">{t('doctorCard:doctors.dr-xiu.name')}</h3>
-              <p className="text-[#4a6e4c] italic mb-2 sm:mb-3 text-base sm:text-lg">{t('doctorCard:doctors.dr-xiu.title')}</p>
-              
-              {/* Working Days */}
-              <div className="flex items-center gap-1.5 mb-3 text-sm sm:text-base text-gray-700 bg-brand-light/10 py-1 px-2.5 rounded border border-brand-light/25 self-start">
-                <span className="font-semibold text-brand-primary">📅 {t('doctorCard:workingDays')}:</span>
-                <span>{t('doctorCard:doctors.dr-xiu.workingDays')}</span>
-              </div>
-
-              <p className="text-gray-600 mb-3 sm:mb-4 text-base sm:text-lg flex-grow">{t('doctorCard:doctors.dr-xiu.description')}</p>
-              <LocalizedLink to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</LocalizedLink>
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal className="w-full max-w-md" delay={120}>
-          <div className="bg-brand-surface rounded-lg overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 motion-reduce:transform-none w-full flex flex-col h-full">
-            <LocalizedLink to="/physicians">
-              <div className="h-64 sm:h-72 overflow-hidden">
-                <img
-                  src={Physician_Wei_ZhouImg}
-                  alt={t('doctorCard:doctors.dr-zhou.name')}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  style={doctorPortraitObjectStyle(doctors.find((d) => d.id === 'dr-zhou'))}
-                />
-              </div>
-            </LocalizedLink>
-            <div className="p-4 sm:p-6 flex flex-col flex-grow">
-              <h3 className="text-brand-primary text-lg sm:text-xl mb-1">{t('doctorCard:doctors.dr-zhou.name')}</h3>
-              <p className="text-[#4a6e4c] italic mb-2 sm:mb-3 text-base sm:text-lg">{t('doctorCard:doctors.dr-zhou.title')}</p>
-              
-              {/* Working Days */}
-              <div className="flex items-center gap-1.5 mb-3 text-sm sm:text-base text-gray-700 bg-brand-light/10 py-1 px-2.5 rounded border border-brand-light/25 self-start">
-                <span className="font-semibold text-brand-primary">📅 {t('doctorCard:workingDays')}:</span>
-                <span>{t('doctorCard:doctors.dr-zhou.workingDays')}</span>
-              </div>
-
-              <p className="text-gray-600 mb-3 sm:mb-4 text-base sm:text-lg flex-grow">{t('doctorCard:doctors.dr-zhou.description')}</p>
-              <LocalizedLink to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</LocalizedLink>
-            </div>
-          </div>
-        </Reveal>
+            </Reveal>
+          );
+        })}
       </div>
       <TrustBar />
     </section>
@@ -147,7 +126,7 @@ export const HomePage: React.FC = () => {
         <div className="h-[300px] sm:h-[350px] md:h-[450px] rounded-xl overflow-hidden shadow-card">
           <iframe
             title="clinic-map"
-            src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14055.353746469302!2d-81.3390036!3d28.2729154!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xed674992cf3991ee!2sDragon%20Phoenix%20Acupuncture!5e0!3m2!1sen!2sin!4v1596731702074!5m2!1sen!2sin"
+            src={CLINIC.mapEmbedUrl}
             width="100%"
             height="100%"
             style={{ border: 0 }}
@@ -158,7 +137,7 @@ export const HomePage: React.FC = () => {
         </div>
         <div className="text-center mt-4">
           <a
-            href="https://maps.app.goo.gl/Ga5r1nwyWbH2PsfE6"
+            href={CLINIC.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block text-brand-primary hover:text-brand-accent underline underline-offset-2 text-base sm:text-lg"

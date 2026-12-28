@@ -11,14 +11,6 @@
     "clinicEnvironment": "Ambiente de la Clínica"
   },
   "practitioner": {
-    "title": "Nuestros Acupunturistas Licenciados",
-    "xiuFeng": {
-      "name": "Dra. Xiu Feng Searcy, LAc",
-      "title": "Acupunturista Principal"
-    },
-    "weiZhou": {
-      "name": "Dr. Wei Zhou, LAc",
-      "title": "Acupunturista"
-    }
+    "title": "Nuestros Acupunturistas Licenciados"
   }
 }

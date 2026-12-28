@@ -5,11 +5,7 @@
     "learnMore": "Learn more about us →"
   },
   "contact": {
-    "title": "Contact details",
-    "address": "📍 2579 Oak Street, Kissimmee, Florida 34744",
-    "phone": "📞 (407) 932-4818",
-    "fax": "📠 (407) 932-2888",
-    "email": "✉️ dragonphoenix40@netscape.net"
+    "title": "Contact details"
   },
   "gallery": {
     "title": "Our Gallery",
@@ -17,7 +13,7 @@
   },
   "hours": {
     "title": "Opening time",
-    "monday": "Monday", 
+    "monday": "Monday",
     "tuesday": "Tuesday",
     "wednesday": "Wednesday",
     "thursday": "Thursday",

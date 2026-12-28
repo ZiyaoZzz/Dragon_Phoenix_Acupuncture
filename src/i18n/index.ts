@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { CLINIC_TRANSLATION_VARIABLES } from '../common/clinic';
 import { DEFAULT_LANG, type Lang } from './paths';
 
 // One chunk per language (src/i18n/locales/<lang>.ts), so a visitor downloads only the language
@@ -50,7 +51,8 @@ export async function initI18n(lang: Lang): Promise<void> {
     resources: {},
     partialBundledLanguages: true,
     debug: import.meta.env.DEV,
-    interpolation: { escapeValue: false },
+    // {{phone}}, {{address}}, ... are available in every translation string (src/common/clinic.ts).
+    interpolation: { escapeValue: false, defaultVariables: CLINIC_TRANSLATION_VARIABLES },
   });
   await activateLanguage(lang);
   document.documentElement.lang = lang;

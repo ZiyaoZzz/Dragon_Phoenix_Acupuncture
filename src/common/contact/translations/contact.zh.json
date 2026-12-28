@@ -9,13 +9,9 @@
   "info": {
     "title": "联系信息",
     "addressLabel": "地址",
-    "address": "2579 Oak Street, Kissimmee, Florida 34744",
     "phoneLabel": "电话",
-    "phone": "(407) 932-4818",
     "faxLabel": "传真",
-    "fax": "(407) 932-2888",
     "emailLabel": "邮箱",
-    "email": "dragonphoenix40@netscape.net",
     "hoursLabel": "营业时间",
     "hoursWeek": "周一至周六：9AM - 5PM",
     "hoursSun": "周日：休息",
@@ -28,8 +24,6 @@
     "button": "立即评价"
   },
   "practitioners": {
-    "xiu": { "name": "秀凤·瑟西（执照针灸师）" },
-    "wei": { "name": "周伟（执照针灸师）" },
-    "phone": "电话： (407) 932-4818"
+    "phone": "电话： {{phone}}"
   }
 }

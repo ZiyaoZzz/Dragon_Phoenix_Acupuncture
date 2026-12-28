@@ -1,9 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { doctorPortraitObjectStyle, type DoctorData } from '../doctorCard/doctors';
+import { CLINIC } from '../clinic';
+import { doctorPortraitObjectStyle, useDoctorText, type Doctor, type DoctorText } from '../doctorCard/doctors';
 
 interface PhysicianDetailCardProps {
-  doctor: DoctorData;
+  doctor: Doctor;
 }
 
 const ListSection: React.FC<{ title: string; items: string[]; className?: string }> = ({ 
@@ -24,7 +25,7 @@ const ListSection: React.FC<{ title: string; items: string[]; className?: string
   </div>
 );
 
-type ExperienceItem = NonNullable<DoctorData['experiences']>[number];
+type ExperienceItem = NonNullable<DoctorText['experiences']>[number];
 const ExperienceSection: React.FC<{ experiences: ExperienceItem[]; title: string }> = ({ experiences, title }) => (
   <div>
     <h2 className="text-2xl font-bold text-brand-primary mb-4">{title}</h2>
@@ -44,7 +45,7 @@ const ExperienceSection: React.FC<{ experiences: ExperienceItem[]; title: string
   </div>
 );
 
-type EducationItem = NonNullable<DoctorData['education']>[number];
+type EducationItem = NonNullable<DoctorText['education']>[number];
 const EducationSection: React.FC<{ education: EducationItem[]; title: string }> = ({ education, title }) => (
   <div>
     <h2 className="text-2xl font-bold text-brand-primary mb-4">{title}</h2>
@@ -70,7 +71,7 @@ const EducationSection: React.FC<{ education: EducationItem[]; title: string }> 
 
 const SpecialtiesSection: React.FC<{ 
   title: string;
-  specialties: DoctorData['specialties']; 
+  specialties: DoctorText['specialties'];
   description?: string 
 }> = ({ title, specialties, description }) => (
   <div>
@@ -95,45 +96,20 @@ const SpecialtiesSection: React.FC<{
 
 export const PhysicianDetailCard: React.FC<PhysicianDetailCardProps> = ({ doctor }) => {
   const { t } = useTranslation('physiciandetailcard');
-
-  const tx = (key: string, fallback?: string) => {
-    const res = t(key, { defaultValue: fallback });
-    if (res === key) return fallback || '';
-    return res || fallback || '';
-  };
-  const normalizeToArray = (value: unknown): string[] => {
-    if (Array.isArray(value)) return value as string[];
-    if (typeof value === 'string' && value.trim().length > 0) return [value];
-    return [];
-  };
-  const txArr = (key: string, fallback?: string[]) => {
-    const res = t(key, { returnObjects: true, defaultValue: fallback });
-    if (typeof res === 'string' && res === key) return normalizeToArray(fallback ?? []);
-    const base = res ?? fallback ?? [];
-    return normalizeToArray(base);
-  };
-
-  const base = `doctors.${doctor.id}`;
-  const name = tx(`${base}.name`, doctor.name);
-  const title = tx(`${base}.title`, doctor.title);
-  const license = tx(`${base}.license`, doctor.license);
-  const address = tx(`${base}.address`, doctor.address);
-  const description = tx(`${base}.description`, doctor.description);
-  const summary = tx(`${base}.summary`, doctor.summary);
-  const specialties = txArr(`${base}.specialties`, doctor.specialties);
-  const specialtiesDescription = tx(`${base}.specialtiesDescription`, doctor.specialtiesDescription);
-  const continuingEducation = txArr(`${base}.continuingEducation`, doctor.continuingEducation);
-  const memberships = txArr(`${base}.memberships`, doctor.memberships);
-  const credentials = txArr(`${base}.credentials`, doctor.credentials);
-  const translatedEducation: EducationItem[] = (doctor.education ?? []).map((edu, idx) => ({
-    title: tx(`${base}.education.${idx}.title`, edu.title),
-    details: txArr(`${base}.education.${idx}.details`, edu.details),
-  }));
-  const translatedExperiences: ExperienceItem[] = (doctor.experiences ?? []).map((exp, idx) => ({
-    period: tx(`${base}.experiences.${idx}.period`, exp.period),
-    role: tx(`${base}.experiences.${idx}.role`, exp.role),
-    organization: tx(`${base}.experiences.${idx}.organization`, exp.organization),
-  }));
+  const {
+    name,
+    title,
+    license,
+    description,
+    summary,
+    credentials,
+    specialties,
+    specialtiesDescription,
+    education,
+    experiences,
+    continuingEducation,
+    memberships,
+  } = useDoctorText()(doctor.id);
 
   return (
     <div className="bg-white rounded-xl shadow-card overflow-hidden border border-gray-100">
@@ -142,7 +118,7 @@ export const PhysicianDetailCard: React.FC<PhysicianDetailCardProps> = ({ doctor
           <div className="relative">
             <img
               src={doctor.img}
-              alt={doctor.name}
+              alt={name}
               className="w-32 h-32 rounded-xl object-cover shadow-md border border-gray-100"
               style={doctorPortraitObjectStyle(doctor)}
             />
@@ -156,20 +132,11 @@ export const PhysicianDetailCard: React.FC<PhysicianDetailCardProps> = ({ doctor
             {license && (
               <p className="text-base text-gray-600 mb-1">{license}</p>
             )}
-            {address && (
-              <p className="text-base text-gray-600 mb-2">{address}</p>
-            )}
+            <p className="text-base text-gray-600 mb-2">{CLINIC.address.full}</p>
             {Array.isArray(credentials) && credentials.length > 0 && (
               <div className="space-y-1">
                 {credentials.map((cred, idx) => (
                   <p key={idx} className="text-sm text-gray-700">{cred}</p>
-                ))}
-              </div>
-            )}
-            {(!credentials || credentials.length === 0) && doctor.certifications && doctor.certifications.length > 0 && (
-              <div className="space-y-1">
-                {doctor.certifications.map((cert, idx) => (
-                  <p key={idx} className="text-sm text-gray-700">{cert}</p>
                 ))}
               </div>
             )}
@@ -199,12 +166,12 @@ export const PhysicianDetailCard: React.FC<PhysicianDetailCardProps> = ({ doctor
           />
         )}
 
-        {translatedEducation && translatedEducation.length > 0 && (
-          <EducationSection title={t('sections.education')} education={translatedEducation} />
+        {education && education.length > 0 && (
+          <EducationSection title={t('sections.education')} education={education} />
         )}
 
-        {translatedExperiences && translatedExperiences.length > 0 && (
-          <ExperienceSection title={t('sections.experience')} experiences={translatedExperiences} />
+        {experiences && experiences.length > 0 && (
+          <ExperienceSection title={t('sections.experience')} experiences={experiences} />
         )}
 
         {continuingEducation && continuingEducation.length > 0 && (

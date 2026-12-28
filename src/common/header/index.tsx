@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher';
+import { CLINIC } from '../clinic';
 import clinicLogo from '../../assets/clinic_logo.png';
 import phoneIcon from '../../assets/phone.png';
 import locationIcon from '../../assets/location.png';
@@ -36,14 +37,14 @@ export const Header: React.FC = () => {
           </div>
 
           <div className="hidden lg:flex flex-wrap justify-end items-center gap-6 xl:gap-8">
-            <a href="tel:+14079324818" className="flex items-center space-x-3">
+            <a href={CLINIC.phone.href} className="flex items-center space-x-3">
               <img
                 src={phoneIcon}
                 alt="Phone"
                 className="h-5 w-5 md:h-6 md:w-6"
               />
               <div className="flex flex-col">
-                <span className="font-semibold text-gray-800 text-sm md:text-base">{t('contact.phone')}</span>
+                <span className="font-semibold text-gray-800 text-sm md:text-base">{CLINIC.phone.display}</span>
                 <span className="text-xs md:text-sm text-brand-accent font-medium">{t('contact.consultation')}</span>
               </div>
             </a>
@@ -55,8 +56,8 @@ export const Header: React.FC = () => {
                 className="h-5 w-5 md:h-6 md:w-6"
               />
               <div className="flex flex-col">
-                <span className="font-semibold text-gray-800 text-sm md:text-base">{t('contact.address')}</span>
-                <span className="text-xs md:text-sm text-gray-600">{t('contact.location')}</span>
+                <span className="font-semibold text-gray-800 text-sm md:text-base">{CLINIC.address.street}</span>
+                <span className="text-xs md:text-sm text-gray-600">{CLINIC.address.cityLine}</span>
               </div>
             </div>
             
@@ -75,9 +76,9 @@ export const Header: React.FC = () => {
 
           <div className="flex items-center gap-2 lg:hidden">
             <a
-              href="tel:+14079324818"
+              href={CLINIC.phone.href}
               className="flex items-center gap-2 bg-brand-primary text-white px-3 py-2 rounded-full text-sm font-semibold shadow-sm"
-              aria-label={`${t('contact.callButton')}: ${t('contact.phone')}`}
+              aria-label={`${t('contact.callButton')}: ${CLINIC.phone.display}`}
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.24.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
