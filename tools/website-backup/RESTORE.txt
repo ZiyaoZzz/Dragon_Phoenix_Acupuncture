@@ -1,0 +1,132 @@
+DRAGON PHOENIX ACUPUNCTURE - WEBSITE RESTORE GUIDE
+==================================================
+
+For: a web developer restoring the site from a backup zip.
+This file contains no passwords or secrets. Real values live with the site
+owner (GitHub repo secrets, Render dashboard, domain registrar).
+
+
+WHAT THE BACKUP IS
+------------------
+backup-website.bat downloads a zip of the "react-version" branch of the
+GitHub repo (ZiyaoZzz/Dragon_Phoenix_Acupuncture) into C:\website-backup\,
+one file per run: website-YYYY-MM-DD.zip. backup-log.txt records each run.
+
+The zip is the source code only. It does NOT contain:
+  - git history
+  - .env files (secrets)
+  - node_modules or build output (dist/)
+  - appointment requests (the back end keeps these in memory only; they are
+    lost on every restart and are not recoverable from any backup)
+
+
+HOW THE SITE IS BUILT
+---------------------
+Two separate parts:
+
+1. Front end: React + Vite single-page app at the repo root.
+   Hosted on GitHub Pages at dragonphoenixacupuncture.com.
+   Deployed by GitHub Actions (.github/workflows/deploy.yml) on every push
+   to the "react-version" branch (also "main"/"master").
+
+2. Back end: small Express (Node) API in the server/ folder.
+   Hosted on Render at api.dragonphoenixacupuncture.com.
+   Handles the admin login (/admin) and appointment-request form.
+
+
+STEP 1 - PUT THE CODE BACK ON GITHUB
+------------------------------------
+1. Unzip the newest website-YYYY-MM-DD.zip.
+2. Create a GitHub repo (or use the existing one if it still exists).
+3. From the unzipped folder:
+     git init
+     git add .
+     git commit -m "Restore from backup"
+     git branch -M react-version
+     git remote add origin https://github.com/<owner>/<repo>.git
+     git push -u origin react-version
+4. Check it builds locally first if you like (Node 22):
+     npm ci
+     npx playwright install chromium
+     npm run build
+
+
+STEP 2 - FRONT END (GITHUB PAGES)
+---------------------------------
+In the GitHub repo:
+1. Settings > Pages > Build and deployment > Source: "GitHub Actions".
+2. Settings > Secrets and variables > Actions > New repository secret:
+     VITE_API_URL = the back end's public URL
+                    (normally https://api.dragonphoenixacupuncture.com)
+3. Settings > Pages > Custom domain: dragonphoenixacupuncture.com
+   (public/CNAME already contains this domain). Tick "Enforce HTTPS"
+   once the certificate is issued.
+4. Push any commit to react-version, or re-run the workflow under the
+   Actions tab. Wait for "Deploy to GitHub Pages" to go green.
+
+
+STEP 3 - BACK END (RENDER)
+--------------------------
+Create a Render "Web Service" from the same GitHub repo:
+  Root directory:  server
+  Build command:   npm install
+  Start command:   npm start
+  Runtime:         Node
+
+Environment variables (names from server/.env.example):
+  PORT                 Render sets this automatically; leave it unset.
+  CORS_ORIGIN          https://dragonphoenixacupuncture.com
+  ADMIN_USER_ID        the admin login username
+  ADMIN_PASSWORD_HASH  bcrypt hash of the admin password. Generate with:
+                         cd server
+                         npm install
+                         node scripts/hash-password.js "NewPassword"
+                       It prints ADMIN_PASSWORD_HASH=...; copy the part
+                       after the = sign.
+  JWT_SECRET           long random string. Generate with:
+                         node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  COOKIE_SECURE        true (listed in the example file; currently not
+                       read by the code, harmless to set)
+
+If the old password and JWT secret are unknown, just make new ones as above.
+A new JWT_SECRET only means the admin has to log in again.
+
+Then in Render > Settings > Custom Domains, add
+api.dragonphoenixacupuncture.com.
+
+
+STEP 4 - DOMAIN / DNS
+---------------------
+At the domain registrar's DNS settings:
+
+  dragonphoenixacupuncture.com (apex):
+    A records to GitHub Pages:
+      185.199.108.153
+      185.199.109.153
+      185.199.110.153
+      185.199.111.153
+  www (optional):
+    CNAME -> <github-username>.github.io
+
+  api:
+    CNAME -> the hostname Render shows for the service
+             (something like <service-name>.onrender.com)
+
+Check GitHub's and Render's current docs if these differ; they show the
+exact records to use on their custom-domain settings pages.
+DNS changes can take up to a few hours to take effect.
+
+
+STEP 5 - CHECK IT WORKS
+-----------------------
+  - https://dragonphoenixacupuncture.com loads, and inner pages like
+    /physicians open directly (not a 404).
+  - Language switcher (English / Spanish / Chinese) works.
+  - https://api.dragonphoenixacupuncture.com/api/health responds.
+  - /admin login works with the admin username and new password.
+  - Submit a test appointment on the contact page and see it in /admin.
+
+
+MORE DETAIL
+-----------
+CLAUDE.md and README.md in the repo describe the code in depth.
