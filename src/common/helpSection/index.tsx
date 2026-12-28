@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 
 // Common reasons patients come in, each linking to its existing in-depth brochure page.
@@ -18,8 +18,7 @@ const TOPICS = [
 ] as const;
 
 export const HelpSection: React.FC = () => {
-  const { t, i18n } = useTranslation('helpSection');
-  const langPrefix = i18n.language === 'es' || i18n.language === 'zh' ? `/${i18n.language}` : '';
+  const { t } = useTranslation('helpSection');
 
   return (
     <section className="bg-white px-4 sm:px-5 py-8 md:py-14">
@@ -31,23 +30,23 @@ export const HelpSection: React.FC = () => {
         <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {TOPICS.map((topic) => (
             <li key={topic}>
-              <Link
-                to={`${langPrefix}/brochures/${topic}`}
+              <LocalizedLink
+                to={`/brochures/${topic}`}
                 className="group flex h-full items-center justify-between gap-2 bg-brand-surface border border-green-100 rounded-lg px-4 py-3 sm:py-4 text-gray-800 hover:border-brand-primary hover:text-brand-primary transition-colors text-base sm:text-lg"
               >
                 <span>{t(`brochures:sidebar.items.${topic}`)}</span>
                 <span aria-hidden="true" className="text-brand-primary transition-transform group-hover:translate-x-1">→</span>
-              </Link>
+              </LocalizedLink>
             </li>
           ))}
         </ul>
         <div className="text-center mt-6 md:mt-8">
-          <Link
-            to={`${langPrefix}/conditions`}
+          <LocalizedLink
+            to="/conditions"
             className="text-brand-primary hover:text-brand-accent underline underline-offset-2 text-base sm:text-lg"
           >
             {t('allConditions')}
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
     </section>

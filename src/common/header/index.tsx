@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../LanguageSwitcher/LanguageSwitcher';
 import clinicLogo from '../../assets/clinic_logo.png';
@@ -116,9 +116,9 @@ export const Header: React.FC = () => {
             <ul className="flex w-full items-center divide-x divide-white/30 text-base md:text-lg">
               {navItems.map(({ to, labelKey }) => (
                 <li key={to} className="flex-1 text-center">
-                  <Link to={to} className={navLinkClass}>
+                  <LocalizedLink to={to} className={navLinkClass}>
                     {t(labelKey)}
-                  </Link>
+                  </LocalizedLink>
                 </li>
               ))}
             </ul>
@@ -133,13 +133,13 @@ export const Header: React.FC = () => {
             <ul className="space-y-2">
               {navItems.map(({ to, labelKey }) => (
                 <li key={to}>
-                  <Link 
+                  <LocalizedLink 
                     to={to} 
                     className={navLinkClass}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     {t(labelKey)}
-                  </Link>
+                  </LocalizedLink>
                 </li>
               ))}
               <li className="pt-2 border-t border-white/20">

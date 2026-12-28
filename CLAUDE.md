@@ -45,7 +45,8 @@ build time via `tsc -b`) and `npm run lint`, plus a manual check in the browser 
 
 ### Frontend structure
 
-- `src/pages/*.tsx` — one file per route, wired up in `src/main.tsx`.
+- `src/pages/*.tsx` — one file per page. The page list is `PAGES` in `src/routes.ts`; `src/App.tsx`
+  mounts it once per language prefix; `src/main.tsx` only boots (language + first page's code, then render).
 - `src/common/<feature>/` — the shared component/content layer. Two flavors coexist under the same
   convention:
   - **Real components**: `header`, `footer`, `ServiceCard`, `doctorCard`, `physicianDetailCard`,
@@ -63,11 +64,19 @@ build time via `tsc -b`) and `npm run lint`, plus a manual check in the browser 
 
 ### i18n
 
-Full guide: `src/i18n/README.md`. The short version: every translatable namespace lives at
-`<folder>/translations/<namespace>.<lang>.json` (lang ∈ `en`, `es`, `zh`), and `src/i18n/index.ts`
-auto-discovers all of them via `import.meta.glob` — **no manual registration needed**, just add the
-three JSON files and use `useTranslation('namespace')`. All three language files should be kept in
-sync; a missing key silently falls back to English rather than erroring, so gaps are easy to miss.
+Full guide: `src/i18n/README.md`. The short version:
+
+- **The URL is the language**: `/physicians` (English), `/es/physicians`, `/zh/physicians`. Every
+  page exists under all three. `LocaleLayout` switches i18n to the URL's language; `useLocale()`
+  reads it. The only other input is a first-visit redirect from an English URL for visitors who
+  picked (or whose browser is) Spanish/Chinese — `resolveInitialLanguage` in `src/main.tsx`.
+- **Internal links**: always `LocalizedLink` / `LocalizedNavigate` (`src/i18n/LocalizedLink.tsx`)
+  with an unprefixed path; they add the current language's prefix. ESLint rejects importing
+  `Link`/`NavLink`/`Navigate` from `react-router-dom` directly.
+- **Translation files**: `<folder>/translations/<namespace>.<lang>.json`, auto-discovered — no
+  registration. Each language is its own lazily loaded chunk (`src/i18n/locales/<lang>.ts`) with no
+  English fallback loaded alongside it, so `scripts/check-translations.mjs` (the `prebuild` step)
+  fails the build if es/zh are missing any key en has.
 
 ### SEO / GitHub Pages prerendering
 
@@ -76,25 +85,28 @@ GitHub Pages is a plain static host with no server-side routing. Client-side rou
 request 404s at the HTTP level even though the SPA would render the right page once JS loads.
 `scripts/prerender.mjs` fixes this: it runs automatically after `vite build` (wired up as the
 `postbuild` npm script, see `package.json`), boots the built app in headless Chromium (Playwright),
-visits every known route, and writes the fully-rendered HTML to a physical file
-(`dist/physicians/index.html`, etc.) so GitHub Pages serves each route with a real 200.
+starts at `/`, `/es`, `/zh`, follows every internal link it finds, and writes each page's
+fully-rendered HTML to a physical file (`dist/physicians/index.html`, etc.) so GitHub Pages serves
+each route with a real 200. It then writes `dist/sitemap.xml` (with hreflang alternates) from the
+pages it found — there is no hand-maintained route list or sitemap. A link that lands on the 404 page
+fails the build, so broken internal links can't ship.
 
-Per-route `<title>`, `<meta name="description">`, `<link rel="canonical">`, and
-`<meta name="robots">` are set client-side by `src/common/seo/usePageSeo.ts`, called once near the
-top of every page component (`usePageSeo('routeKey', '/path')`; pass `{ noindex: true }` for pages
-that shouldn't be indexed, e.g. the 404 page). The prerender script waits for that effect to run
+Per-route `<title>`, `<meta name="description">`, `<link rel="canonical">`, hreflang alternates,
+and `<meta name="robots">` are set client-side by `src/common/seo/usePageSeo.ts`, called once near the
+top of every page component (`usePageSeo('routeKey', '/path')` with the unprefixed path — the
+language prefix is added for you; it returns the canonical URL for use in JSON-LD; pass
+`{ noindex: true }` for pages that shouldn't be indexed, e.g. the 404 page). The prerender script waits for that effect to run
 before capturing the HTML, so the static files carry the correct per-page tags too — this also
 matters for crawlers that don't execute JavaScript (most non-Google bots, including AI crawlers).
 Copy for these tags lives in `src/common/seo/translations/seo.*.json`, one `title`/`description`
 pair per route key.
 
-**When adding a new public route**, do all of:
-1. Add the route in `src/main.tsx`.
+**When adding a new public page**, do all of:
+1. Add it to `PAGES` in `src/routes.ts` (it then exists under `/`, `/es` and `/zh`).
 2. Call `usePageSeo('newRouteKey', '/new-path')` in the page component.
 3. Add a `newRouteKey` entry to all three `src/common/seo/translations/seo.*.json` files.
-4. Add the path to the `ROUTES` array in `scripts/prerender.mjs`.
-5. Add a `<url>` entry to `public/sitemap.xml`.
-6. Run `npm run build` and check `dist/<new-path>/index.html` was generated with the right title/meta.
+4. Link to it from somewhere (header, footer, another page) — that's how the prerender finds it.
+5. Run `npm run build` and check `dist/<new-path>/index.html` and `dist/sitemap.xml`.
 
 `public/robots.txt` allows everything and points at the sitemap; `public/llms.txt` is a short site summary for AI crawlers
 that don't render JS. Both are static files, edit them directly.
@@ -125,8 +137,8 @@ the same ordered `items` array the sidebar uses — first/last topic only render
 If you add another brochure topic: add it to `BrochureSectionId` (`src/common/brochures/types.ts`),
 a new section component + `renderer.tsx` case, the `items`/`SEO_KEY_BY_TOPIC` maps in
 `BrochuresPage.tsx` (position in `items` determines its place in the pager and sidebar), a
-`seo.*.json` entry (all 3 languages), the `scripts/prerender.mjs` `ROUTES` array, and
-`public/sitemap.xml`.
+and a `seo.*.json` entry (all 3 languages). The pager links make it crawlable, so prerender and
+sitemap pick it up automatically.
 
 The condition-specific topics (migraine, joint pain, insomnia, anxiety, menopause) were chosen by
 cross-referencing US prevalence data (CDC) against NIH/NCCIH/Cochrane-documented acupuncture
@@ -178,8 +190,8 @@ Routine, no-code-change content edits — this is most of what "updating the sit
 - **Brochure content**: `src/common/brochures/sections.tsx` / `additional-sections.tsx` (structure)
   + `src/common/brochures/translations/` (copy).
 - **SEO/meta**: per-route title/description in `src/common/seo/translations/seo.*.json` (see SEO
-  section below); sitewide JSON-LD business info (address, hours, phone) in `index.html`;
-  `public/sitemap.xml` if routes change.
+  section above); sitewide JSON-LD business info (address, hours, phone) in `index.html`. The
+  sitemap is generated at build time.
 
 After content edits: `npm run build` to catch typos in i18n key references, then eyeball the page
 in `npm run dev` in at least English and one other language (missing keys fail silently).
@@ -195,11 +207,6 @@ in `npm run dev` in at least English and one other language (missing keys fail s
   the deployed branch. The root one appears unused by the current build/deploy path.
 - Brand color Tailwind utilities (`brand-*`, `clinic-*`) are underused in favor of raw hex
   arbitrary-value classes (see Styling above).
-- All three languages share the same URL per page (language is a client-side `localStorage`
-  preference, not part of the route). `public/sitemap.xml`'s `hreflang` alternates all point to the
-  identical URL for en/es/zh, which is a valid-but-minimal pattern — Google's preferred setup is a
-  distinct URL per language (e.g. `/es/physicians`). Not addressed here; would mean adding
-  language-prefixed routing, a bigger change than today's fix.
 - Playwright (used only by `scripts/prerender.mjs`) is a devDependency that downloads a Chromium
   binary; CI installs it explicitly in `.github/workflows/deploy.yml`. If prerendering is ever
   dropped, remove that step and the `postbuild` script too.

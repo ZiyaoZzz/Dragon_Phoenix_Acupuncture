@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
 import { Sidebar } from '../common/sidebar';
@@ -7,11 +7,11 @@ import type { SidebarItem } from '../common/sidebar';
 import { renderBrochureSection } from '../common/brochures/renderer';
 import type { BrochureSectionId } from '../common/brochures/types';
 import { useTranslation } from 'react-i18next';
-import { usePageSeo } from '../common/seo/usePageSeo';
+import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
-
-const SITE_URL = 'https://dragonphoenixacupuncture.com';
+import { LocalizedLink } from '../i18n/LocalizedLink';
+import { useLocale, useLocalizePath } from '../i18n/localeContext';
 
 // Maps a brochure topic id to its seo.*.json key and its own URL. 'intro' is the default
 // topic and lives at /brochures itself rather than /brochures/intro.
@@ -42,12 +42,13 @@ const FAQ_TOPICS: Partial<Record<BrochureSectionId, { sectionKey: string; count:
 };
 
 export const BrochuresPage: React.FC = () => {
-  const { t, i18n } = useTranslation('brochures');
+  const { t } = useTranslation('brochures');
+  const lang = useLocale();
+  const localize = useLocalizePath();
   const navigate = useNavigate();
   const { topic } = useParams<{ topic?: string }>();
-  const langPrefix = i18n.language === 'es' || i18n.language === 'zh' ? `/${i18n.language}` : '';
   const topicPath = (id: string): string =>
-    id === 'intro' ? `${langPrefix}/brochures` : `${langPrefix}/brochures/${id}`;
+    id === 'intro' ? '/brochures' : `/brochures/${id}`;
 
   const items: SidebarItem[] = useMemo(() => [
     { id: 'intro', name: t('sidebar.items.intro') },
@@ -73,7 +74,7 @@ export const BrochuresPage: React.FC = () => {
   const nextItem = selectedIndex < items.length - 1 ? items[selectedIndex + 1] : null;
 
   const seoKey = SEO_KEY_BY_TOPIC[selected.id as BrochureSectionId];
-  usePageSeo(seoKey, topicPath(selected.id));
+  const pageUrl = usePageSeo(seoKey, topicPath(selected.id));
 
   const { t: tSeo } = useTranslation('seo');
   useJsonLd('brochureTopic', {
@@ -81,8 +82,8 @@ export const BrochuresPage: React.FC = () => {
     '@type': 'MedicalWebPage',
     name: tSeo(`${seoKey}.title`),
     description: tSeo(`${seoKey}.description`),
-    url: `${SITE_URL}${topicPath(selected.id)}/`,
-    inLanguage: i18n.language,
+    url: pageUrl,
+    inLanguage: lang,
     isPartOf: {
       '@type': 'WebSite',
       name: 'Dragon Phoenix Acupuncture',
@@ -114,7 +115,7 @@ export const BrochuresPage: React.FC = () => {
   }, [selected.id]);
 
   const handleSelect = (item: SidebarItem) => {
-    navigate(topicPath(item.id));
+    navigate(localize(topicPath(item.id)));
   };
 
   return (
@@ -143,7 +144,7 @@ export const BrochuresPage: React.FC = () => {
 
               <nav className="flex items-stretch justify-between gap-4 pt-4 border-t border-gray-300" aria-label={t('pager.label', { defaultValue: 'Brochure pagination' })}>
                 {prevItem ? (
-                  <Link
+                  <LocalizedLink
                     to={topicPath(prevItem.id)}
                     className="group flex-1 max-w-[48%] rounded-xl p-4 sm:p-5"
                   >
@@ -152,10 +153,10 @@ export const BrochuresPage: React.FC = () => {
                       {t('pager.previous', { defaultValue: 'Previous' })}
                     </span>
                     <span className="block text-brand-primary font-semibold mt-1">{prevItem.name}</span>
-                  </Link>
+                  </LocalizedLink>
                 ) : <span />}
                 {nextItem ? (
-                  <Link
+                  <LocalizedLink
                     to={topicPath(nextItem.id)}
                     className="group flex-1 max-w-[48%] rounded-xl p-4 sm:p-5 text-right"
                   >
@@ -164,7 +165,7 @@ export const BrochuresPage: React.FC = () => {
                       <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-1">→</span>
                     </span>
                     <span className="block text-brand-primary font-semibold mt-1">{nextItem.name}</span>
-                  </Link>
+                  </LocalizedLink>
                 ) : <span />}
               </nav>
             </div>

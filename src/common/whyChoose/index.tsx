@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 
 const GOOGLE_REVIEWS_URL =
@@ -53,8 +53,7 @@ const ITEMS = [
 ] as const;
 
 export const WhyChoose: React.FC = () => {
-  const { t, i18n } = useTranslation('whyChoose');
-  const langPrefix = i18n.language === 'es' || i18n.language === 'zh' ? `/${i18n.language}` : '';
+  const { t } = useTranslation('whyChoose');
 
   return (
     <section className="bg-brand-surface px-4 sm:px-5 py-8 md:py-12 mb-8 md:mb-12">
@@ -72,12 +71,12 @@ export const WhyChoose: React.FC = () => {
           ))}
         </div>
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 text-base sm:text-lg">
-          <Link
-            to={`${langPrefix}/physicians`}
+          <LocalizedLink
+            to="/physicians"
             className="text-brand-primary hover:text-brand-accent underline underline-offset-2"
           >
             {t('physiciansLink')}
-          </Link>
+          </LocalizedLink>
           <a
             href={GOOGLE_REVIEWS_URL}
             target="_blank"

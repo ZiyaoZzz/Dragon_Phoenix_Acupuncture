@@ -5,22 +5,19 @@ import { Footer } from '../common/footer';
 import xiuImg from '../assets/Xiu_Feng_Searcy.jpg';
 import weiImg from '../assets/Physician_Wei_Zhou.jpeg';
 import reviewImg from '../assets/google_review.jpg';
-import { usePageSeo } from '../common/seo/usePageSeo';
+import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
 
-const SITE_URL = 'https://dragonphoenixacupuncture.com';
-
-export const ContactPage: React.FC<{ localePath?: string }> = ({ localePath }) => {
-  const path = localePath ?? '/contact';
-  usePageSeo('contact', path);
+export const ContactPage: React.FC = () => {
+  const pageUrl = usePageSeo('contact', '/contact');
   const { t } = useTranslation('contact');
 
   useJsonLd('contactPage', {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     name: t('title'),
-    url: `${SITE_URL}${path}/`,
+    url: pageUrl,
     about: {
       '@type': 'MedicalBusiness',
       '@id': SITE_URL,

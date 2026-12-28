@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { LocalizedLink } from '../i18n/LocalizedLink';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
 import s1 from '../assets/dragon_phoenix_3.png';
@@ -29,9 +30,9 @@ import { Reveal } from '../common/reveal';
 import { doctors, doctorPortraitObjectStyle } from '../common/doctorCard/doctors';
 import { usePageSeo } from '../common/seo/usePageSeo';
 
-export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
+export const HomePage: React.FC = () => {
   const { t } = useTranslation();
-  usePageSeo('home', localePath ?? '/');
+  usePageSeo('home', '/');
   const { hash } = useLocation();
 
   // Other pages link to "/#appointment" (ConsultationCta). A client-side route change doesn't
@@ -69,11 +70,11 @@ export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 justify-items-center">
         <Reveal className="w-full max-w-md">
           <div className="bg-brand-surface rounded-lg overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 motion-reduce:transform-none w-full flex flex-col h-full">
-            <Link to="/physicians">
+            <LocalizedLink to="/physicians">
               <div className="h-64 sm:h-72 overflow-hidden">
                 <img src={Physician_Xiu_Feng_SearcyImg} alt={t('doctorCard:doctors.dr-xiu.name')} className="w-full h-full object-cover" loading="lazy" />
               </div>
-            </Link>
+            </LocalizedLink>
             <div className="p-4 sm:p-6 flex flex-col flex-grow">
               <h3 className="text-brand-primary text-lg sm:text-xl mb-1">{t('doctorCard:doctors.dr-xiu.name')}</h3>
               <p className="text-[#4a6e4c] italic mb-2 sm:mb-3 text-base sm:text-lg">{t('doctorCard:doctors.dr-xiu.title')}</p>
@@ -85,14 +86,14 @@ export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
               </div>
 
               <p className="text-gray-600 mb-3 sm:mb-4 text-base sm:text-lg flex-grow">{t('doctorCard:doctors.dr-xiu.description')}</p>
-              <Link to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</Link>
+              <LocalizedLink to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</LocalizedLink>
             </div>
           </div>
         </Reveal>
 
         <Reveal className="w-full max-w-md" delay={120}>
           <div className="bg-brand-surface rounded-lg overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 motion-reduce:transform-none w-full flex flex-col h-full">
-            <Link to="/physicians">
+            <LocalizedLink to="/physicians">
               <div className="h-64 sm:h-72 overflow-hidden">
                 <img
                   src={Physician_Wei_ZhouImg}
@@ -102,7 +103,7 @@ export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
                   style={doctorPortraitObjectStyle(doctors.find((d) => d.id === 'dr-zhou'))}
                 />
               </div>
-            </Link>
+            </LocalizedLink>
             <div className="p-4 sm:p-6 flex flex-col flex-grow">
               <h3 className="text-brand-primary text-lg sm:text-xl mb-1">{t('doctorCard:doctors.dr-zhou.name')}</h3>
               <p className="text-[#4a6e4c] italic mb-2 sm:mb-3 text-base sm:text-lg">{t('doctorCard:doctors.dr-zhou.title')}</p>
@@ -114,7 +115,7 @@ export const HomePage: React.FC<{ localePath?: string }> = ({ localePath }) => {
               </div>
 
               <p className="text-gray-600 mb-3 sm:mb-4 text-base sm:text-lg flex-grow">{t('doctorCard:doctors.dr-zhou.description')}</p>
-              <Link to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</Link>
+              <LocalizedLink to="/physicians" className="text-brand-primary font-bold text-base sm:text-lg mt-auto">{t('doctorCard:viewProfile')}</LocalizedLink>
             </div>
           </div>
         </Reveal>

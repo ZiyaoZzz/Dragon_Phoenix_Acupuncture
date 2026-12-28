@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import img3 from '../../assets/dragon_phoenix_3.png';
 import img4 from '../../assets/dragon_phoenix_4.png';
@@ -30,12 +30,12 @@ export const Footer: React.FC = () => {
         <div className="flex-1">
           <h3 className="text-white text-lg sm:text-xl mb-3 sm:mb-5 font-normal">{t('about.title')}</h3>
           <p className="text-sm sm:text-base mb-3 sm:mb-4">{t('about.description')}</p>
-          <Link 
+          <LocalizedLink 
             to="/physicians#top" 
             className="text-brand-light hover:text-white underline underline-offset-2 transition-colors duration-300 inline-block mt-2 text-sm sm:text-base"
           >
             {t('about.learnMore')}
-          </Link>
+          </LocalizedLink>
         </div>
 
         <div className="flex-1">
@@ -62,9 +62,9 @@ export const Footer: React.FC = () => {
           <h3 className={sectionTitleClass}>{t('gallery.title')}</h3>
           <div className="grid grid-cols-3 grid-rows-2 gap-2 mt-3 sm:mt-4 max-w-md mx-auto lg:mx-0">
             {galleryImages.map((src, idx) => (
-              <Link key={idx} to="/gallery" className="block aspect-square overflow-hidden rounded">
+              <LocalizedLink key={idx} to="/gallery" className="block aspect-square overflow-hidden rounded">
                 <img src={src} alt={`gallery-${idx + 1}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-110" loading="lazy" />
-              </Link>
+              </LocalizedLink>
             ))}
           </div>
         </div>

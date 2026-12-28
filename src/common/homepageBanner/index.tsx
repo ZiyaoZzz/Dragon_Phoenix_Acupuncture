@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import whoImg from '../../assets/Xiu_Feng_Searcy.jpg';
 
@@ -116,7 +116,7 @@ export const HomepageBanner: React.FC = () => {
           </p>
           <div className="my-3 md:my-4 h-px w-20 bg-gray-300" />
           <p className="italic text-gray-700 text-base sm:text-lg md:text-xl">{t('recognition')}</p>
-          <Link to="/physicians#top" className="text-brand-primary hover:text-brand-accent underline underline-offset-2 inline-block mt-3 md:mt-4 text-base sm:text-lg">{t('whoWeAreCta')}</Link>
+          <LocalizedLink to="/physicians#top" className="text-brand-primary hover:text-brand-accent underline underline-offset-2 inline-block mt-3 md:mt-4 text-base sm:text-lg">{t('whoWeAreCta')}</LocalizedLink>
         </div>
 
         <div className="text-center order-first lg:order-none">

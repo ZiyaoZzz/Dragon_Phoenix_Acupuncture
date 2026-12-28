@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../i18n/LocalizedLink';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
 import { useTranslation } from 'react-i18next';
@@ -22,18 +22,18 @@ export const NotFoundPage: React.FC = () => {
             {t('description')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
+            <LocalizedLink
               to="/"
               className="inline-block bg-brand-primary text-white px-8 py-3 rounded-full text-lg font-medium hover:bg-clinic-green-dark transition-colors"
             >
               {t('goHome')}
-            </Link>
-            <Link
+            </LocalizedLink>
+            <LocalizedLink
               to="/contact"
               className="inline-block bg-white text-brand-primary border-2 border-brand-primary px-8 py-3 rounded-full text-lg font-medium hover:bg-brand-light transition-colors"
             >
               {t('contactUs')}
-            </Link>
+            </LocalizedLink>
           </div>
         </section>
       </main>

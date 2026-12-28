@@ -1,63 +1,53 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { preloadLanguage } from '../../i18n';
+import { useLocale } from '../../i18n/localeContext';
+import { LANG_PREFERENCE_KEY, localizePath, splitLocale, type Lang } from '../../i18n/paths';
 
-// Routes that exist in a locale-prefixed form (/es/physicians, /zh/brochures/fertility, etc).
-// Anything else (e.g. the 404 page) just switches i18n state in place without navigating,
-// since there's no matching URL for it in another language. See CLAUDE.md's SEO section.
-const LOCALIZABLE_BASE_PATHS = ['/', '/physicians', '/faqs', '/conditions', '/gallery', '/contact'];
+const LANGUAGES: { code: Lang; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+  { code: 'zh', name: '中文' },
+];
 
-function isLocalizable(basePath: string): boolean {
-  return LOCALIZABLE_BASE_PATHS.includes(basePath) || basePath === '/brochures' || basePath.startsWith('/brochures/');
-}
-
-function stripLocalePrefix(pathname: string): string {
-  for (const prefix of ['es', 'zh']) {
-    if (pathname === `/${prefix}`) return '/';
-    if (pathname.startsWith(`/${prefix}/`)) return pathname.slice(prefix.length + 1);
-  }
-  return pathname;
-}
-
-function localizedPath(pathname: string, lang: 'en' | 'es' | 'zh'): string {
-  const basePath = stripLocalePrefix(pathname);
-  if (lang === 'en') return basePath;
-  return basePath === '/' ? `/${lang}` : `/${lang}${basePath}`;
-}
-
+/**
+ * Goes to the same page in another language (/physicians -> /es/physicians) and remembers the
+ * choice for the visitor's next visit (see resolveInitialLanguage in main.tsx). The language's
+ * translations are downloaded before navigating, so the new page renders without a blank frame.
+ */
 export const LanguageSwitcher: React.FC = () => {
-  const { i18n } = useTranslation();
-  const location = useLocation();
+  const current = useLocale();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const languages = [
-    { code: 'en', name: 'English'},
-    { code: 'es', name: 'Español'},
-    { code: 'zh', name: '中文'}
-  ];
-
-  const handleLanguageChange = (langCode: 'en' | 'es' | 'zh') => {
-    i18n.changeLanguage(langCode);
-    if (isLocalizable(stripLocalePrefix(location.pathname))) {
-      navigate(localizedPath(location.pathname, langCode));
+  const switchTo = async (lang: Lang) => {
+    if (lang === current) return;
+    try {
+      window.localStorage.setItem(LANG_PREFERENCE_KEY, lang);
+    } catch {
+      // storage unavailable; the switch still works for this visit
     }
+    await preloadLanguage(lang);
+    navigate(localizePath(splitLocale(pathname).path, lang));
   };
 
   return (
     <div className="inline-flex bg-gray-100 rounded-lg p-1 shadow-inner">
-      {languages.map((lang) => (
+      {LANGUAGES.map(({ code, name }) => (
         <button
-          key={lang.code}
-          onClick={() => handleLanguageChange(lang.code as 'en' | 'es' | 'zh')}
+          key={code}
+          lang={code}
+          aria-pressed={current === code}
+          onClick={() => void switchTo(code)}
           className={`
             relative px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 ease-in-out
-            ${i18n.language === lang.code
+            ${current === code
               ? 'bg-white text-gray-900 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
             }
           `}
         >
-          {lang.name}
+          {name}
         </button>
       ))}
     </div>

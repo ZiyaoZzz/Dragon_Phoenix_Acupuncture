@@ -19,5 +19,16 @@ export default tseslint.config([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Internal links must keep the current language (/es/..., /zh/...): use LocalizedLink /
+      // LocalizedNavigate from src/i18n/LocalizedLink.tsx, which take an unprefixed path.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'react-router-dom',
+          importNames: ['Link', 'NavLink', 'Navigate'],
+          message: 'Use LocalizedLink / LocalizedNavigate from src/i18n/LocalizedLink.tsx so links keep the current language.',
+        }],
+      }],
+    },
   },
 ])

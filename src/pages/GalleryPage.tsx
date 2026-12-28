@@ -13,14 +13,11 @@ import dragonPhoenix7 from '../assets/dragon_phoenix_7.png';
 import dragonPhoenix8 from '../assets/dragon_phoenix_8.png';
 import xiuFengSearcy from '../assets/Xiu_Feng_Searcy.jpg';
 import weiZhou from '../assets/Physician_Wei_Zhou.jpeg';
-import { usePageSeo } from '../common/seo/usePageSeo';
+import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
 import { useJsonLd } from '../common/seo/useJsonLd';
 
-const SITE_URL = 'https://dragonphoenixacupuncture.com';
-
-export const GalleryPage: React.FC<{ localePath?: string }> = ({ localePath }) => {
-  const path = localePath ?? '/gallery';
-  usePageSeo('gallery', path);
+export const GalleryPage: React.FC = () => {
+  const pageUrl = usePageSeo('gallery', '/gallery');
   const { t } = useTranslation('gallery');
 
   const galleryImages = [
@@ -38,7 +35,7 @@ export const GalleryPage: React.FC<{ localePath?: string }> = ({ localePath }) =
     '@context': 'https://schema.org',
     '@type': 'ImageGallery',
     name: t('title'),
-    url: `${SITE_URL}${path}/`,
+    url: pageUrl,
     image: galleryImages.map((img) => ({
       '@type': 'ImageObject',
       contentUrl: `${SITE_URL}${img.src}`,

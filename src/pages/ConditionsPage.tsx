@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { LocalizedLink } from '../i18n/LocalizedLink';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
 import { Reveal } from '../common/reveal';
@@ -140,11 +140,9 @@ const BROCHURE_LINKS: Record<string, string> = {
   insomnia: 'insomnia',
 };
 
-export const ConditionsPage: React.FC<{ localePath?: string }> = ({ localePath }) => {
-  const path = localePath ?? '/conditions';
-  usePageSeo('conditions', path);
-  const { t, i18n } = useTranslation('conditions');
-  const langPrefix = i18n.language === 'es' || i18n.language === 'zh' ? `/${i18n.language}` : '';
+export const ConditionsPage: React.FC = () => {
+  const pageUrl = usePageSeo('conditions', '/conditions');
+  const { t } = useTranslation('conditions');
 
   const renderChip = (key: string, tier: 'proven' | 'probable') => {
     // Many WHO labels carry a long parenthetical qualifier ("Epigastralgia, acute (in peptic
@@ -170,9 +168,9 @@ export const ConditionsPage: React.FC<{ localePath?: string }> = ({ localePath }
     const classes = `inline-flex items-start gap-1.5 ${chipClasses} px-3 py-1.5 rounded-2xl text-sm sm:text-base leading-snug`;
 
     return topic ? (
-      <Link key={key} to={`${langPrefix}/brochures/${topic}`} className={classes}>
+      <LocalizedLink key={key} to={`/brochures/${topic}`} className={classes}>
         {content}
-      </Link>
+      </LocalizedLink>
     ) : (
       <span key={key} className={classes}>
         {content}
@@ -184,7 +182,7 @@ export const ConditionsPage: React.FC<{ localePath?: string }> = ({ localePath }
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
     name: t('title'),
-    url: `https://dragonphoenixacupuncture.com${path}/`,
+    url: pageUrl,
     about: CATEGORIES.flatMap((category) =>
       TIERS.flatMap((tier) => category[tier].map((key) => ({
         '@type': 'MedicalCondition',

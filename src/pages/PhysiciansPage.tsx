@@ -5,15 +5,12 @@ import { Footer } from '../common/footer';
 import { PhysicianDetailCard } from '../common/physicianDetailCard';
 import { Sidebar } from '../common/sidebar';
 import { doctors } from '../common/doctorCard/doctors';
-import { usePageSeo } from '../common/seo/usePageSeo';
+import { SITE_URL, usePageSeo } from '../common/seo/usePageSeo';
 import { useJsonLd } from '../common/seo/useJsonLd';
 import { ConsultationCta } from '../common/consultationCta';
 
-const SITE_URL = 'https://dragonphoenixacupuncture.com';
-
-export const PhysiciansPage: React.FC<{ localePath?: string }> = ({ localePath }) => {
-  const path = localePath ?? '/physicians';
-  usePageSeo('physicians', path);
+export const PhysiciansPage: React.FC = () => {
+  const pageUrl = usePageSeo('physicians', '/physicians');
   const { t } = useTranslation('doctorCard');
   useJsonLd('physicians', {
     '@context': 'https://schema.org',
@@ -23,7 +20,7 @@ export const PhysiciansPage: React.FC<{ localePath?: string }> = ({ localePath }
       jobTitle: doctor.title,
       description: doctor.description ?? doctor.summary,
       image: `${SITE_URL}${doctor.img}`,
-      url: `${SITE_URL}${path}/#${doctor.id}`,
+      url: `${pageUrl}#${doctor.id}`,
       worksFor: {
         '@type': 'MedicalBusiness',
         name: 'Dragon Phoenix Acupuncture',

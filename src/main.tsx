@@ -1,66 +1,37 @@
-import { Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
-import { ForceLanguage } from './common/seo/ForceLanguage'
-import { ScrollToTop } from './common/scrollToTop'
-import './i18n/index'
+import { App } from './App'
+import { initI18n } from './i18n/index'
+import { DEFAULT_LANG, LANG_PREFERENCE_KEY, isLang, localizePath, splitLocale, type Lang } from './i18n/paths'
+import { pageFor } from './routes'
 import './index.css'
 
-const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })))
-const PhysiciansPage = lazy(() => import('./pages/PhysiciansPage').then((m) => ({ default: m.PhysiciansPage })))
-const FAQPage = lazy(() => import('./pages/faqPage').then((m) => ({ default: m.FAQPage })))
-const ConditionsPage = lazy(() => import('./pages/ConditionsPage').then((m) => ({ default: m.ConditionsPage })))
-const GalleryPage = lazy(() => import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage })))
-const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })))
-const BrochuresPage = lazy(() => import('./pages/BrochuresPage').then((m) => ({ default: m.BrochuresPage })))
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
+/**
+ * The URL decides the language. The one exception: on the first page load of an English URL,
+ * a visitor whose language choice (or, if they never chose, browser language) is Spanish or
+ * Chinese is sent to the same page in that language. Crawlers have no stored choice and an English
+ * browser language, so they always get the URL they asked for.
+ */
+function resolveInitialLanguage(): Lang {
+  const { pathname, search, hash } = window.location
+  const { lang, path } = splitLocale(pathname)
+  if (lang !== DEFAULT_LANG) return lang
 
-createRoot(document.getElementById('root')!).render(
-  <Router>
-    <ScrollToTop />
-    <Suspense fallback={null}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/es" element={<ForceLanguage lang="es"><HomePage localePath="/es" /></ForceLanguage>} />
-        <Route path="/zh" element={<ForceLanguage lang="zh"><HomePage localePath="/zh" /></ForceLanguage>} />
+  let preferred: string | null = null
+  try {
+    preferred = window.localStorage.getItem(LANG_PREFERENCE_KEY)
+  } catch {
+    // storage unavailable (private mode etc.)
+  }
+  preferred ??= navigator.language.toLowerCase().split('-')[0]
+  if (!isLang(preferred) || preferred === DEFAULT_LANG) return DEFAULT_LANG
 
-        <Route path="/physicians" element={<PhysiciansPage />} />
-        <Route path="/es/physicians" element={<ForceLanguage lang="es"><PhysiciansPage localePath="/es/physicians" /></ForceLanguage>} />
-        <Route path="/zh/physicians" element={<ForceLanguage lang="zh"><PhysiciansPage localePath="/zh/physicians" /></ForceLanguage>} />
+  window.history.replaceState(null, '', localizePath(`${path}${search}${hash}`, preferred))
+  return preferred
+}
 
-        <Route path="/faq" element={<Navigate to="/faqs" replace />} />
-        <Route path="/faqs" element={<FAQPage />} />
-        <Route path="/es/faqs" element={<ForceLanguage lang="es"><FAQPage localePath="/es/faqs" /></ForceLanguage>} />
-        <Route path="/zh/faqs" element={<ForceLanguage lang="zh"><FAQPage localePath="/zh/faqs" /></ForceLanguage>} />
-
-        <Route path="/conditions" element={<ConditionsPage />} />
-        <Route path="/es/conditions" element={<ForceLanguage lang="es"><ConditionsPage localePath="/es/conditions" /></ForceLanguage>} />
-        <Route path="/zh/conditions" element={<ForceLanguage lang="zh"><ConditionsPage localePath="/zh/conditions" /></ForceLanguage>} />
-
-        <Route path="/brochures" element={<BrochuresPage />} />
-        <Route path="/brochures/:topic" element={<BrochuresPage />} />
-        <Route path="/es/brochures" element={<ForceLanguage lang="es"><BrochuresPage /></ForceLanguage>} />
-        <Route path="/es/brochures/:topic" element={<ForceLanguage lang="es"><BrochuresPage /></ForceLanguage>} />
-        <Route path="/zh/brochures" element={<ForceLanguage lang="zh"><BrochuresPage /></ForceLanguage>} />
-        <Route path="/zh/brochures/:topic" element={<ForceLanguage lang="zh"><BrochuresPage /></ForceLanguage>} />
-
-        <Route path="/gallery" element={<GalleryPage />} />
-        <Route path="/es/gallery" element={<ForceLanguage lang="es"><GalleryPage localePath="/es/gallery" /></ForceLanguage>} />
-        <Route path="/zh/gallery" element={<ForceLanguage lang="zh"><GalleryPage localePath="/zh/gallery" /></ForceLanguage>} />
-
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/es/contact" element={<ForceLanguage lang="es"><ContactPage localePath="/es/contact" /></ForceLanguage>} />
-        <Route path="/zh/contact" element={<ForceLanguage lang="zh"><ContactPage localePath="/zh/contact" /></ForceLanguage>} />
-
-        {/* GitHub Pages serves dist/index.html directly (200) for a literal request to
-            /index.html, but that path doesn't match "/" above, so without this route it fell
-            through to the catch-all and rendered NotFoundPage — which sets a noindex tag on
-            what Google sees as real homepage content. See CLAUDE.md / GSC "Excluded by noindex
-            tag" history for /index.html. */}
-        <Route path="/index.html" element={<Navigate to="/" replace />} />
-
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
-  </Router>
-)
+// Load the language and the first page's code before rendering, so React replaces the
+// prerendered HTML with the finished page instead of a blank frame.
+const lang = resolveInitialLanguage()
+Promise.all([initI18n(lang), pageFor(window.location.pathname).preload()]).then(() => {
+  createRoot(document.getElementById('root')!).render(<App />)
+})

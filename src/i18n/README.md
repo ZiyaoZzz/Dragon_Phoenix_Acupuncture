@@ -1,144 +1,62 @@
 # 多语言系统使用指南
 
-## 项目结构
+## 语言由网址决定
+
+| 网址 | 语言 |
+|---|---|
+| `/physicians` | 英文（无前缀） |
+| `/es/physicians` | 西班牙文 |
+| `/zh/physicians` | 中文 |
+
+网址是唯一的依据，不看 localStorage，也不看浏览器语言。只有一个例外：访客第一次打开**英文**网址时，
+如果他们之前在语言切换器里选过西语/中文（或者从没选过、但浏览器语言是西语/中文），会被送到同一页的
+`/es` 或 `/zh` 版本（见 `src/main.tsx` 的 `resolveInitialLanguage`）。搜索引擎爬虫是英文浏览器、
+没有保存的选择，所以总是拿到它请求的那个网址。
+
+## 文件
 
 ```
-src/
-├── i18n/
-│   ├── index.ts              # i18n 配置 + 动态翻译加载（唯一的文件）
-│   └── README.md             # 使用指南
-└── common/
-    ├── header/
-    │   ├── index.tsx
-    │   └── translations/
-    │       ├── header.en.json
-    │       ├── header.es.json
-    │       └── header.zh.json
-    ├── footer/
-    │   ├── index.tsx
-    │   └── translations/
-    │       ├── footer.en.json
-    │       ├── footer.es.json
-    │       └── footer.zh.json
-    └── LanguageSwitcher/
-        └── LanguageSwitcher.tsx
+src/i18n/
+├── paths.ts          # 语言列表、网址 <-> 语言换算（splitLocale / localizePath）
+├── index.ts          # i18next 初始化；按语言加载翻译（initI18n / activateLanguage / preloadLanguage）
+├── locales/          # 每种语言一个入口，把该语言所有 *.<lang>.json 打包成一个按需加载的文件
+├── localeContext.ts  # useLocale()：当前网址的语言；useLocalizePath()：给路径加语言前缀
+├── LocaleLayout.tsx  # 包住每种语言下的所有页面，切换 i18n 语言
+└── LocalizedLink.tsx # LocalizedLink / LocalizedNavigate：站内链接一律用它们
 ```
 
-## ✨ 动态加载系统
+## 写站内链接
 
-**无需手动配置！** `src/i18n/index.ts` 用
-`import.meta.glob('../**/translations/*.json', { eager: true })`
-在构建时自动扫描并加载所有符合以下模式的翻译文件：
-- `**/translations/*.en.json` (英文翻译)
-- `**/translations/*.es.json` (西班牙语翻译)
-- `**/translations/*.zh.json` (中文翻译)
+一律用 `LocalizedLink`，`to` 写**不带语言前缀**的路径，前缀会自动加上：
 
-### 文件命名规范
-- 翻译文件必须放在 `translations/` 文件夹中
-- 文件名格式：`{命名空间}.{语言}.json`
-- 命名空间就是 `useTranslation('命名空间')` 或 `t('命名空间:key')` 里用到的那个名字，
-  通常和组件文件夹名一致（但不强制），例如：`header.en.json`, `footer.zh.json`
+```tsx
+import { LocalizedLink } from '../../i18n/LocalizedLink';
 
-## 如何添加新组件翻译
+<LocalizedLink to="/physicians#top">…</LocalizedLink>   // 在 /es 页面上会变成 /es/physicians#top
+```
 
-### 1. 创建翻译文件
+直接从 `react-router-dom` 引入 `Link` / `NavLink` / `Navigate` 会被 ESLint 拦下。需要在代码里跳转时，
+用 `useLocalizePath()` 把路径转好再传给 `navigate()`。
 
-在组件文件夹中创建 `translations` 文件夹，并添加三种语言的文件（en / es / zh 三个都要建，
-否则该语言下会 fallback 到英文）：
+## 添加翻译
 
-```bash
-src/common/MyComponent/
+翻译文件放在组件旁边的 `translations/` 文件夹里，文件名是 `<命名空间>.<语言>.json`，三种语言都要有：
+
+```
+src/common/myComponent/
 ├── index.tsx
 └── translations/
-    ├── mycomponent.en.json
-    ├── mycomponent.es.json
-    └── mycomponent.zh.json
+    ├── myComponent.en.json
+    ├── myComponent.es.json
+    └── myComponent.zh.json
 ```
 
-### 2. 翻译文件格式
-
-**mycomponent.en.json:**
-```json
-{
-  "title": "My Component",
-  "description": "This is a description",
-  "button": {
-    "submit": "Submit",
-    "cancel": "Cancel"
-  }
-}
-```
-
-**mycomponent.zh.json:**
-```json
-{
-  "title": "我的组件",
-  "description": "这是一个描述",
-  "button": {
-    "submit": "提交",
-    "cancel": "取消"
-  }
-}
-```
-
-### 3. 自动加载 ✨
-
-**无需手动配置！** 只要文件符合命名规范，重启 `npm run dev`（或下次构建）时就会自动生效，
-不需要在 `i18n/index.ts` 里手动 import。
-
-### 4. 在组件中使用
+不需要注册，构建时自动收进对应语言的包里。组件里这样用：
 
 ```tsx
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-
-export const MyComponent: React.FC = () => {
-  const { t } = useTranslation('mycomponent');
-
-  return (
-    <div>
-      <h1>{t('title')}</h1>
-      <p>{t('description')}</p>
-      <button>{t('button.submit')}</button>
-      <button>{t('button.cancel')}</button>
-    </div>
-  );
-};
+const { t } = useTranslation('myComponent');
+t('title');
 ```
 
-## 语言切换器
-
-使用 `LanguageSwitcher` 组件（位于 `src/common/LanguageSwitcher/`）：
-
-```tsx
-import { LanguageSwitcher } from '../../common/LanguageSwitcher/LanguageSwitcher';
-
-export const MyComponent = () => {
-  return (
-    <div>
-      <LanguageSwitcher />
-    </div>
-  );
-};
-```
-
-语言选择会缓存到 `localStorage`（key: `i18nextLng`），下次访问自动沿用。未缓存时按浏览器语言
-检测（`es`→西班牙语，`zh`→中文，其余一律回退到英文）。
-
-## 添加新语言
-
-新增语言（例如法语 `fr`）需要改三处代码，而不只是加翻译文件：
-
-1. 给每个用到的 namespace 建 `xxx.fr.json`
-2. 在 `src/i18n/index.ts` 里，把 `['en', 'zh', 'es']` 的两处白名单加上 `'fr'`
-   （一处是 glob 扫描时的语言过滤，一处是 `detection.convertDetectedLanguage`）
-3. 在 `LanguageSwitcher.tsx` 的 `languages` 数组里加一项
-
-## 最佳实践
-
-1. **命名规范**: 翻译文件名应该与组件文件夹名相同
-2. **键名规范**: 使用小写字母和点号分隔，如 `button.submit`
-3. **嵌套结构**: 使用嵌套对象组织相关翻译
-4. **后备语言**: 三种语言（en/es/zh）都要提供，缺失的语言会 fallback 到英文，但不会报错——
-   容易漏翻译却发现不了，改完文案后建议三个语言文件都过一遍
-5. **文件组织**: 每个组件/页面管理自己的翻译文件，不要塞进别的 namespace
+每种语言单独加载，没有英文兜底包。所以 **es 和 zh 必须有 en 的每一个 key**：
+`scripts/check-translations.mjs` 在每次 `npm run build` 之前检查，缺了就构建失败，并列出缺哪些 key。
