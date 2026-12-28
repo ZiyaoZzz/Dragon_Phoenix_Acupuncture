@@ -40,6 +40,8 @@ export const CLINIC = {
   mapUrl: 'https://maps.app.goo.gl/Ga5r1nwyWbH2PsfE6',
   mapEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14055.353746469302!2d-81.3390036!3d28.2729154!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xed674992cf3991ee!2sDragon%20Phoenix%20Acupuncture!5e0!3m2!1sen!2sin!4v1596731702074!5m2!1sen!2sin',
+  /** Formspree form that emails submissions to the clinic (appointment requests and contact-page messages). */
+  formEndpoint: 'https://formspree.io/f/mkgranjq',
   reviewsUrl:
     'https://www.google.com/search?q=dragon+phoenix+acupuncture+reviews#lrd=0x88dd8f626219351d:0xed674992cf3991ee,1,,,',
 } as const;

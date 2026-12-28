@@ -1,4 +1,4 @@
-import React, { type FormEvent, useRef } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Header } from '../common/header';
 import { Footer } from '../common/footer';
@@ -23,19 +23,6 @@ export const ContactPage: React.FC = () => {
     about: { '@id': CLINIC.id },
   });
 
-  const subjectRef = useRef<HTMLInputElement | null>(null);
-  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget as HTMLFormElement;
-    const subject = (form.elements.namedItem('subject') as HTMLInputElement).value;
-    const body = (form.elements.namedItem('body') as HTMLTextAreaElement).value;
-    const mailto = `mailto:${CLINIC.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
-    form.reset();
-  };
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -47,13 +34,26 @@ export const ContactPage: React.FC = () => {
 
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 md:p-10 lg:p-14 mb-8 sm:mb-12 md:mb-16 lg:mb-24">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-800 mb-4 md:mb-6">{t('sendMessage')}</h2>
-            <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:gap-6 w-full">
+            {/* Posts to Formspree, which emails the message to the clinic. (It used to open a mailto:
+                link, which does nothing on a computer without a mail app set up.) */}
+            <form action={CLINIC.formEndpoint} method="POST" className="grid grid-cols-1 gap-4 sm:gap-6 w-full">
+              <input type="hidden" name="_subject" value="Website message (contact page)" />
+              <div>
+                <label htmlFor="contact-email" className="block text-sm sm:text-base font-medium text-gray-800 mb-2">{t('form.email')}:</label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="w-full border border-gray-300 rounded-lg px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-light focus:border-brand-primary transition"
+                />
+              </div>
               <div>
                 <label htmlFor="subject" className="block text-sm sm:text-base font-medium text-gray-800 mb-2">{t('form.subject')}:</label>
                 <input
                   id="subject"
                   name="subject"
-                  ref={subjectRef}
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-light focus:border-brand-primary transition"
                 />
@@ -62,8 +62,7 @@ export const ContactPage: React.FC = () => {
                 <label htmlFor="body" className="block text-sm sm:text-base font-medium text-gray-800 mb-2">{t('form.message')}:</label>
                 <textarea
                   id="body"
-                  name="body"
-                  ref={bodyRef}
+                  name="message"
                   rows={6}
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-light focus:border-brand-primary transition"

@@ -27,9 +27,10 @@ A static site with no backend of its own:
 
 🔎 SEO & Search
 
-- `sitemap.xml`
-- `robots.txt` (AI crawler policies included)
-- `llms.txt` for model attribution guidelines
+- `sitemap.xml` with hreflang alternates (generated at build time)
+- Separate URLs per language: `/`, `/es/`, `/zh/`
+- `robots.txt`
+- `llms.txt` for model attribution guidelines (generated at build time)
 - Integrated with Google Search Console
 
 🎨 UI/Design Tooling

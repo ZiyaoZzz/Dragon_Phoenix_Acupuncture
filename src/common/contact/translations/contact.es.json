@@ -2,9 +2,10 @@
   "title": "Contáctenos",
   "sendMessage": "Envíenos un mensaje",
   "form": {
+    "email": "Su correo electrónico",
     "subject": "Asunto",
     "message": "Mensaje",
-    "send": "Enviar correo"
+    "send": "Enviar mensaje"
   },
   "info": {
     "title": "INFORMACIÓN DE CONTACTO",

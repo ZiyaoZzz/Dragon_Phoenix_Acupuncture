@@ -2,9 +2,10 @@
   "title": "联系我们",
   "sendMessage": "给我们留言",
   "form": {
+    "email": "您的邮箱",
     "subject": "主题",
     "message": "内容",
-    "send": "发送邮件"
+    "send": "发送留言"
   },
   "info": {
     "title": "联系信息",

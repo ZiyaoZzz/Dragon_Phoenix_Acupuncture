@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { LocalizedLink } from '../../i18n/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import whoImg from '../../assets/Xiu_Feng_Searcy.jpg';
+import { CLINIC } from '../clinic';
 
 export const HomepageBanner: React.FC = () => {
   const { t, i18n } = useTranslation('homepageBanner');
@@ -133,7 +134,7 @@ export const HomepageBanner: React.FC = () => {
           <p className="text-gray-700 mb-4 md:mb-6 text-base sm:text-lg">
             {t('formLead')}
           </p>
-          <form action="https://formspree.io/f/mkgranjq" method="POST" className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
+          <form action={CLINIC.formEndpoint} method="POST" className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="flex flex-col">
                 <label htmlFor="name" className="mb-1 text-gray-800 text-base sm:text-lg">{t('nameLabel')}<span className="text-red-600">*</span></label>

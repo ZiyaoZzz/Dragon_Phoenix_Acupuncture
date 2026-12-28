@@ -2,9 +2,10 @@
   "title": "Contact Us",
   "sendMessage": "Send us a message",
   "form": {
+    "email": "Your email",
     "subject": "Subject",
     "message": "Message",
-    "send": "Send Email"
+    "send": "Send Message"
   },
   "info": {
     "title": "CONTACT INFO",

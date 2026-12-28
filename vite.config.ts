@@ -51,9 +51,4 @@ export default defineConfig(() => ({
     },
     chunkSizeWarningLimit: 600
   },
-  server: {
-    fs: {
-      strict: false
-    }
-  }
 }))

@@ -19,7 +19,6 @@ npm run dev       # Vite dev server, http://localhost:5173
 npm run build     # tsc -b && vite build -> dist/
 npm run lint      # eslint .
 npm run preview   # serve the built dist/ locally
-npm run deploy    # gh-pages -d dist (manual publish; CI also does this on push, see below)
 ```
 
 There is no test suite in this repo. Verify changes with `npm run build` (type errors surface at
@@ -213,19 +212,30 @@ in `npm run dev` in at least English and one other language (missing keys fail s
   `src/pages/faqPage.tsx` is camelCase; most `src/common/*` folders are lowercase-first
   (`header`, `gallery`) while a few are PascalCase (`ServiceCard`, `LanguageSwitcher`). Not worth a
   drive-by rename; fix opportunistically if you're already touching those files.
-- Root-level `CNAME` and `public/CNAME` are duplicates (same content). `public/CNAME` is the one
-  that actually matters — it gets copied into `dist/` by Vite and is what GitHub Pages reads from
-  the deployed branch. The root one appears unused by the current build/deploy path.
 - Brand color Tailwind utilities (`brand-*`, `clinic-*`) are underused in favor of raw hex
   arbitrary-value classes (see Styling above).
 - Playwright (used only by `scripts/prerender.mjs`) is a devDependency that downloads a Chromium
   binary; CI installs it explicitly in `.github/workflows/deploy.yml`. If prerendering is ever
   dropped, remove that step and the `postbuild` script too.
-- No JSON-LD yet on `/brochures` (each topic's page) or `/contact` — reasonable next candidates
-  (`Article`/`MedicalWebPage` and `MedicalBusiness`/`ContactPage` respectively) if you want more of
-  the site eligible for rich results.
+- Formspree's free plan caps monthly submissions; the appointment form and the contact-page
+  message form share one Formspree form (`CLINIC.formEndpoint`). If the clinic starts hitting the
+  cap, upgrade the plan or give the contact form its own endpoint.
+- Clinic opening-hours *wording* is per-language copy in several namespaces (listed in
+  `src/common/clinic.ts`); only the machine-readable hours are single-sourced.
 
 ## Recently cleaned up
+
+- Removed the Express backend (`server/`) and `/admin` dashboard — its domain no longer resolved,
+  so it was doing nothing; Formspree is the only appointment channel.
+- Language is now decided by the URL alone (`/es/...`, `/zh/...`), every internal link keeps it
+  (`LocalizedLink`, lint-enforced), each language's translations load on their own, and the
+  prerender crawls links and generates the sitemap instead of keeping hand-maintained route lists.
+- Clinic contact details live only in `src/common/clinic.ts`, doctor data only in `doctors.ts` +
+  `doctors.<lang>.json`; index.html's JSON-LD and llms.txt are generated from them.
+- The contact page's message form posts to Formspree instead of opening a `mailto:` link.
+- Removed unused dependencies (`gh-pages`, `@types/react-router-dom`,
+  `i18next-browser-languagedetector`), the root `CNAME` duplicate, and an unused portrait image;
+  updated the GitHub Actions in the deploy workflow to their Node 24 versions.
 
 - Removed `backup-static-version/` (the pre-React static HTML site) and a stray WHOIS PDF from the
   repo — both were dead weight with no code depending on them; still recoverable from git history
